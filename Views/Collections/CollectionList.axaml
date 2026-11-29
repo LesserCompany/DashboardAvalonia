@@ -29,28 +29,6 @@
                     <TextBlock Text="{Tr 'Create new collection'}" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
-            <!-- Profissionais (criar, remover, permissões) sem precisar abrir uma coleção -->
-            <Button IsEnabled="{Binding !LoadProfessionalsIsRunning}"
-                    IsVisible="{Binding CanManageProfessionals}"
-                    HorizontalAlignment="Stretch"
-                    Command="{Binding OpenManageProfessionalsCommand}"
-                    Background="Transparent"
-                    Cursor="Hand"
-                    ToolTip.Tip="{Tr 'Create and remove professionals of your company'}">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
-                    <!-- Ícone "usuários" desenhado em XAML: o Svg com currentColor saía preto e sumia no modo escuro.
-                         Cor Accent (laranja da marca, igual nos dois temas). -->
-                    <Viewbox Width="20" Height="20" VerticalAlignment="Center" IsHitTestVisible="False">
-                      <Canvas Width="24" Height="24">
-                        <Path Data="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"/>
-                        <Ellipse Canvas.Left="5" Canvas.Top="3" Width="8" Height="8" Stroke="{DynamicResource Accent}" StrokeThickness="2"/>
-                        <Path Data="M22 21v-2a4 4 0 0 0-3-3.87" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"/>
-                        <Path Data="M16 3.13a4 4 0 0 1 0 7.75" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"/>
-                      </Canvas>
-                    </Viewbox>
-                    <TextBlock Text="{Tr 'Manage professionals'}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                </StackPanel>
-            </Button>
             <!-- Abas: trilho sólido + aba ativa sólida + hover (CollectionsTab* no App.axaml, light/dark) -->
             <Border Background="{DynamicResource CollectionsTabWellBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="4,4">
                 <!-- Grid em vez de WrapPanel: usa toda a largura (3 colunas iguais), evita quebra com espaço vazio à direita -->

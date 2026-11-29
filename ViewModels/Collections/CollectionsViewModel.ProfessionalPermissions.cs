@@ -38,22 +38,29 @@ public partial class CollectionsViewModel
 
     // ---- Gerenciar profissionais ----
 
-    // Tela de profissionais aberta pelo botão "Gerenciar profissionais" da lista lateral, só para gerenciar.
-    // A mesma tela aberta pelo "Separador:" da coleção é um seletor: clicar num profissional troca o separador da
-    // coleção selecionada. Neste modo o clique não atribui nada (ver OnSelectedProfessionalChanged).
-    [ObservableProperty] private bool isManagingProfessionals;
+    // Aba "Usuários" da janela principal (Views/Collections/SelectProfessional com IsUsersTab=true). A mesma tela
+    // aberta pelo "Separador:" da coleção é um seletor: trocar SelectedProfessional grava o separador da coleção
+    // selecionada (OnSelectedProfessionalChanged). Por isso nada que parte da aba Usuários mexe em SelectedProfessional:
+    // carregar a lista, cadastrar e remover usam os caminhos abaixo.
 
-    [RelayCommand]
-    private async Task OpenManageProfessionals()
+    // Abriu/voltou para a aba: carrega a lista se ainda não veio (não escolhe ninguém).
+    public async Task LoadProfessionalsForUsersTabAsync()
     {
-        IsManagingProfessionals = true;
-        ActiveComponent = ActiveViews.SelectProfessional;
         if (!_professionalsLoaded)
         {
             LoadProfessionalsIsRunning = true;
             await Task.Yield();
         }
         await LoadProfessionalsAsync();
+    }
+
+    // Diálogo de cadastro aberto pela aba Usuários: ao criar, não seleciona o novo como separador.
+    private bool _addProfessionalFromUsersTab;
+
+    public Task OpenAddNewProfessionalDialogFromUsersTabAsync()
+    {
+        _addProfessionalFromUsersTab = true;
+        return OpenAddNewProfessionalDialogCommand();
     }
 
     // ---- Cadastro: sufixo do login ----

@@ -3,6 +3,10 @@
     "en-US": "Collections",
     "pt-BR": "Coleções"
   },
+  "Users": {
+    "en-US": "Users",
+    "pt-BR": "Usuários"
+  },
   "Invoices": {
     "en-US": "Invoices",
     "pt-BR": "Faturas"
@@ -308,8 +312,8 @@
     "pt-BR": "Você ainda não tem acesso a nenhuma área"
   },
   "Ask the company administrator to grant you permissions in Manage professionals.": {
-    "en-US": "Ask the company administrator to grant you permissions in Manage users.",
-    "pt-BR": "Peça ao administrador da empresa para liberar suas permissões em Gerenciar usuários."
+    "en-US": "Ask the company administrator to grant you permissions in the Users tab.",
+    "pt-BR": "Peça ao administrador da empresa para liberar suas permissões na aba Usuários."
   },
   "Permissions:": {
     "en-US": "Permissions:",

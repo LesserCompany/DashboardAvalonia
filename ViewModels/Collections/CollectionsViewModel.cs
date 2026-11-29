@@ -380,10 +380,6 @@ public partial class CollectionsViewModel : ViewModelBase
     {
         lastActiveComponent = oldValue;
 
-        // Saiu da tela de profissionais: o modo "gerenciar" acaba junto.
-        if (newValue != ActiveViews.SelectProfessional)
-            IsManagingProfessionals = false;
-
         // Detectar navegação manual para MessagesView
         if (newValue == ActiveViews.MessagesView && oldValue != ActiveViews.MessagesView)
         {
@@ -1358,10 +1354,6 @@ public partial class CollectionsViewModel : ViewModelBase
     {
         // Não volta para a última view na primeira seleção automática
         if (value == null)
-            return;
-
-        // Tela aberta só para gerenciar profissionais: não troca o separador de nenhuma coleção nem navega.
-        if (IsManagingProfessionals)
             return;
 
         var wasViewingCollection = SelectedCollection != null && ActiveComponent == ActiveViews.CollectionView;
@@ -2808,7 +2800,9 @@ public partial class CollectionsViewModel : ViewModelBase
                 else
                     ScheduleProfessionalFilter();
 
-                if (Professionals.Count > 0 && SelectedProfessional == null)
+                // Só sem coleção selecionada: com coleção, trocar SelectedProfessional grava o separador dela
+                // (OnSelectedProfessionalChanged). O seletor "Separador:" escolhe o da coleção depois de carregar.
+                if (Professionals.Count > 0 && SelectedProfessional == null && SelectedCollection == null)
                     SelectedProfessional = Professionals[0];
             }
         }
@@ -2877,7 +2871,7 @@ public partial class CollectionsViewModel : ViewModelBase
         ).ToList();
     }
 
-    private void RemoveProfessionalFromLocalLists(string username)
+    private void RemoveProfessionalFromLocalLists(string username, bool fromUsersTab = false)
     {
         if (string.IsNullOrWhiteSpace(username))
             return;
@@ -2887,7 +2881,8 @@ public partial class CollectionsViewModel : ViewModelBase
         if (SelectedProfessional != null &&
             string.Equals(SelectedProfessional.username, username, StringComparison.OrdinalIgnoreCase))
         {
-            SelectedProfessional = Professionals.FirstOrDefault();
+            // Aba Usuários: null não grava separador em coleção nenhuma (OnSelectedProfessionalChanged ignora null).
+            SelectedProfessional = fromUsersTab ? null : Professionals.FirstOrDefault();
         }
 
         FilteredProfessionals = new ObservableCollection<Professional>(
@@ -4095,8 +4090,6 @@ public partial class CollectionsViewModel : ViewModelBase
     [RelayCommand]
     public async Task OpenSelectProfessionalViewCommand()
     {
-        // Aberta pelo "Separador:": modo seletor (o clique escolhe o separador).
-        IsManagingProfessionals = false;
         // Não limpar SelectedCollection se estiver visualizando uma coleção
         // Isso permite trocar o separador de uma coleção existente
         var wasViewingCollection = SelectedCollection != null && ActiveComponent == ActiveViews.CollectionView;
@@ -5675,12 +5668,17 @@ public partial class CollectionsViewModel : ViewModelBase
 
     // Add New Professional Commands
     private AddNewProfessionalDialog? _addNewProfessionalDialog;
+    private bool _addProfessionalFromUsersTabForThisDialog;
     
     [RelayCommand]
     public async Task OpenAddNewProfessionalDialogCommand()
     {
         try
         {
+            // Quem chama pela aba Usuários liga _addProfessionalFromUsersTab logo antes; os demais caminhos, não.
+            _addProfessionalFromUsersTabForThisDialog = _addProfessionalFromUsersTab;
+            _addProfessionalFromUsersTab = false;
+
             // Limpar campos e mensagens
             TbNewProfessionalSurname = "";
             TbNewProfessionalUsername = "";
@@ -5796,9 +5794,10 @@ public partial class CollectionsViewModel : ViewModelBase
                 // Recarregar lista de profissionais
                 await LoadProfessionalsAsync(forceReload: true);
                 
-                // Selecionar o novo profissional
+                // Selecionar o novo profissional (só no seletor de separador; na aba Usuários isso trocaria o
+                // separador da coleção selecionada)
                 var newProf = Professionals.FirstOrDefault(p => p.username == professional.username);
-                if (newProf != null)
+                if (newProf != null && !_addProfessionalFromUsersTabForThisDialog)
                 {
                     SelectedProfessional = newProf;
                 }
@@ -5830,7 +5829,7 @@ public partial class CollectionsViewModel : ViewModelBase
         _addNewProfessionalDialog?.Close();
     }
 
-    public async Task RemoveProfessionalAsync(Professional professional)
+    public async Task RemoveProfessionalAsync(Professional professional, bool fromUsersTab = false)
     {
         if (professional == null || string.IsNullOrWhiteSpace(professional.username))
             return;
@@ -5862,7 +5861,7 @@ public partial class CollectionsViewModel : ViewModelBase
 
             if (result != null && result.success)
             {
-                RemoveProfessionalFromLocalLists(usernameToRemove);
+                RemoveProfessionalFromLocalLists(usernameToRemove, fromUsersTab);
                 _ = ShowProfessionalToastAsync(
                     Loc.Tr("Professional removed successfully", "Profissional removido com sucesso."));
             }

@@ -80,6 +80,7 @@
       <Grid ColumnDefinitions="Auto,*,Auto">
         <Button Grid.Column="0"
                 Command="{Binding BackLasViewCommand}"
+                IsVisible="{Binding !#Root.IsUsersTab}"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Center"
                 Padding="8,4"
@@ -93,13 +94,13 @@
 
         <StackPanel Grid.Column="1" HorizontalAlignment="Center" Spacing="4">
           <TextBlock Text="{Tr 'Select professional'}"
-                     IsVisible="{Binding !IsManagingProfessionals}"
+                     IsVisible="{Binding !#Root.IsUsersTab}"
                      FontSize="22"
                      FontWeight="Bold"
                      HorizontalAlignment="Center"
                      Foreground="{DynamicResource TextPrimaryBrush}"/>
-          <TextBlock Text="{Tr 'Manage professionals'}"
-                     IsVisible="{Binding IsManagingProfessionals}"
+          <TextBlock Text="{Tr 'Users'}"
+                     IsVisible="{Binding #Root.IsUsersTab}"
                      FontSize="22"
                      FontWeight="Bold"
                      HorizontalAlignment="Center"
@@ -213,18 +214,21 @@
                   <MultiBinding Converter="{StaticResource ProfessionalSelectionStateConverter}" ConverterParameter="BorderBrush">
                     <Binding Path="username"/>
                     <Binding Path="SelectedProfessional.username" Source="{x:Static vm:CollectionsViewModel.Instance}"/>
+                    <Binding Path="IsUsersTab" ElementName="Root"/>
                   </MultiBinding>
                 </Border.BorderBrush>
                 <Border.BorderThickness>
                   <MultiBinding Converter="{StaticResource ProfessionalSelectionStateConverter}" ConverterParameter="BorderThickness">
                     <Binding Path="username"/>
                     <Binding Path="SelectedProfessional.username" Source="{x:Static vm:CollectionsViewModel.Instance}"/>
+                    <Binding Path="IsUsersTab" ElementName="Root"/>
                   </MultiBinding>
                 </Border.BorderThickness>
                 <Border.Background>
                   <MultiBinding Converter="{StaticResource ProfessionalSelectionStateConverter}" ConverterParameter="Background">
                     <Binding Path="username"/>
                     <Binding Path="SelectedProfessional.username" Source="{x:Static vm:CollectionsViewModel.Instance}"/>
+                    <Binding Path="IsUsersTab" ElementName="Root"/>
                   </MultiBinding>
                 </Border.Background>
 
@@ -299,7 +303,7 @@
                 Margin="0,12,0,0"
                 IsVisible="{Binding !LoadProfessionalsIsRunning}">
       <Button Classes="add-professional-button"
-              Command="{Binding OpenAddNewProfessionalDialogCommand}"
+              Click="AddProfessionalButton_OnClick"
               ToolTip.Tip="{Tr 'Add new professional'}">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <Svg Path="/Assets/icons/person-add.svg" Width="16" Height="16" VerticalAlignment="Center"/>

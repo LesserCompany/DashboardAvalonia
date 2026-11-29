@@ -64,7 +64,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     // Índices das abas no MainWindow.axaml (as escondidas continuam ocupando o índice).
     private const int CollectionsTab = 0, DiagrammerTab = 1, SearchGraduateTab = 2, InvoicesTab = 3,
-                      PersonalizeTab = 4, UserSettingsTab = 5, OptionsTab = 6;
+                      UsersTab = 4, PersonalizeTab = 5, UserSettingsTab = 6, OptionsTab = 7;
 
     /// <summary>Primeira aba que o usuário pode ver (Opções, se nenhuma de conteúdo).</summary>
     private int FirstVisibleTabIndex()
@@ -73,6 +73,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (Permissions.CanSeeDiagrammer) return DiagrammerTab;
         if (Permissions.CanSeeSearchGraduate) return SearchGraduateTab;
         if (Permissions.CanSeeInvoices) return InvoicesTab;
+        if (Permissions.CanManageProfessionals) return UsersTab;
         if (Permissions.CanSeeCompanyConfig) return PersonalizeTab;
         return OptionsTab;
     }

@@ -8,7 +8,8 @@ using Avalonia.Media;
 namespace LesserDashboardClient.Resources.Converters;
 
 /// <summary>
-/// Converte (username atual, username selecionado) em estado visual do card.
+/// Converte (username atual, username selecionado[, aba Usuários]) em estado visual do card. Na aba Usuários não
+/// há "selecionado" (o selecionado é o separador da coleção), então nenhum card fica destacado.
 /// Retorna UnsetValue quando não selecionado para permitir estilos base + :pointerover.
 /// </summary>
 public class ProfessionalSelectionStateConverter : IMultiValueConverter
@@ -21,7 +22,9 @@ public class ProfessionalSelectionStateConverter : IMultiValueConverter
         var currentUsername = values.Count > 0 ? values[0] as string : null;
         var selectedUsername = values.Count > 1 ? values[1] as string : null;
         var mode = parameter as string ?? string.Empty;
-        var isSelected = !string.IsNullOrWhiteSpace(currentUsername)
+        var isUsersTab = values.Count > 2 && values[2] is true;
+        var isSelected = !isUsersTab
+            && !string.IsNullOrWhiteSpace(currentUsername)
             && !string.IsNullOrWhiteSpace(selectedUsername)
             && string.Equals(currentUsername, selectedUsername, StringComparison.OrdinalIgnoreCase);
 

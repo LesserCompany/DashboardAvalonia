@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:TabCollections="clr-namespace:LesserDashboardClient.Views.Collections"
+        xmlns:CollectionsVm="clr-namespace:LesserDashboardClient.ViewModels.Collections"
         xmlns:TabOptions="clr-namespace:LesserDashboardClient.Views.Options"
         xmlns:TabInvoices="clr-namespace:LesserDashboardClient.Views.Invoices"
         xmlns:TabPersonalize="clr-namespace:LesserDashboardClient.Views.Personalize"
@@ -215,6 +216,18 @@
                       <TabItem.ContentTemplate>
                         <DataTemplate>
                           <TabInvoices:InvoicesControl x:CompileBindings="True" x:Name="InvoicesTab" IsVisible="True" />
+                        </DataTemplate>
+                      </TabItem.ContentTemplate>
+                    </TabItem>
+
+                    <!-- Usuários (profissionais) da company: cadastrar, editar permissões, remover. A tela é a mesma do
+                         seletor de separador, em modo só de gestão (IsUsersTab): não troca o separador de nenhuma coleção.
+                         O CollectionsViewModel já existe: é criado pelo CollectionsControl da aba Coleções. -->
+                    <TabItem Header="{Tr 'Users'}" FontSize="{DynamicResource FontSizeHeaderTabs}" IsVisible="{Binding Permissions.CanManageProfessionals}">
+                      <TabItem.ContentTemplate>
+                        <DataTemplate>
+                          <TabCollections:SelectProfessional IsUsersTab="True"
+                                                             DataContext="{x:Static CollectionsVm:CollectionsViewModel.Instance}" />
                         </DataTemplate>
                       </TabItem.ContentTemplate>
                     </TabItem>
