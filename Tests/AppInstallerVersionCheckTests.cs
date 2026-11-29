@@ -41,13 +41,23 @@ public class AppInstallerVersionCheckTests
     }
 
     [Test]
-    public void Le_a_versao_do_json_publicado()
+    public void Le_o_installerVersion_do_versioningparams()
     {
-        Assert.That(AppInstallerVersionCheck.ParsePublishedVersion("{\"version\":\"3.0\"}"), Is.EqualTo("3.0"));
-        Assert.That(AppInstallerVersionCheck.ParsePublishedVersion("{\"version\": 3.1, \"notes\": \"x\"}"), Is.EqualTo("3.1"));
-        Assert.That(AppInstallerVersionCheck.ParsePublishedVersion("{\"outro\":\"3.0\"}"), Is.Null);
+        Assert.That(AppInstallerVersionCheck.ParsePublishedVersion(
+            "{\"minAllowedVersionToHaveInstalled\":\"005\",\"stableVersion\":\"005\",\"newestVersion\":\"005\",\"installerVersion\":\"3.0\"}"),
+            Is.EqualTo("3.0"));
+        Assert.That(AppInstallerVersionCheck.ParsePublishedVersion("{\"installerVersion\": 3.1}"), Is.EqualTo("3.1"));
+        // newestVersion é a versão do zip do AppInstaller, não do instalador: sem installerVersion = não dá para saber.
+        Assert.That(AppInstallerVersionCheck.ParsePublishedVersion("{\"newestVersion\":\"005\"}"), Is.Null);
         Assert.That(AppInstallerVersionCheck.ParsePublishedVersion("não é json"), Is.Null);
         Assert.That(AppInstallerVersionCheck.ParsePublishedVersion(null), Is.Null);
+    }
+
+    [TestCase("https://storage.googleapis.com/letspic-branding/apps", "https://storage.googleapis.com/letspic-branding/apps/AppInstaller/VersioningParams.json")]
+    [TestCase("https://storage.googleapis.com/letspic-branding/apps-alpha/", "https://storage.googleapis.com/letspic-branding/apps-alpha/AppInstaller/VersioningParams.json")]
+    public void Url_do_versioningparams_na_pasta_do_ambiente(string appsFolder, string expected)
+    {
+        Assert.That(AppInstallerVersionCheck.VersioningParamsUrl(appsFolder), Is.EqualTo(expected));
     }
 
     [Test]

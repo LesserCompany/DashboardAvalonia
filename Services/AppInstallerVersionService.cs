@@ -4,12 +4,14 @@ using System.Threading.Tasks;
 using LesserDashboardClient.Helpers;
 using Microsoft.Win32;
 using SharedClientSide.Helpers;
+using SharedClientSide.ServerInteraction;
 
 namespace LesserDashboardClient.Services;
 
 /// <summary>
 /// Versões do AppInstaller para a checagem de instalador obsoleto (Helpers/AppInstallerVersionCheck):
-/// a instalada (registro do Windows, entrada de desinstalação do Inno Setup) e a publicada (JSON no bucket).
+/// a instalada (registro do Windows, entrada de desinstalação do Inno Setup) e a publicada (installerVersion do
+/// VersioningParams.json do AppInstaller na pasta de apps do ambiente do usuário).
 /// </summary>
 public static class AppInstallerVersionService
 {
@@ -43,13 +45,21 @@ public static class AppInstallerVersionService
         return null;
     }
 
-    /// <summary>Versão publicada (campo "version" do JSON no bucket). null se não der para ler.</summary>
+    /// <summary>
+    /// installerVersion publicado no ambiente do usuário. A pasta de apps vem do GetTargetEnvironment, igual aos outros
+    /// apps (SharedClientSide AppInstaller.ResolveAppsFolderUrl); sem resposta do servidor, a de produção.
+    /// null se não der para ler.
+    /// </summary>
     public static async Task<string?> GetPublishedVersionAsync()
     {
         try
         {
+            await LesserFunctionClient.WaitUntilTargetEnvironmentResolvedAsync(null).ConfigureAwait(false);
+            var env = LesserFunctionClient.GetCachedTargetEnvironment();
+            var appsFolder = AppInstaller.ResolveAppsFolderUrl(env?.AppsDownloadBaseUrl, env?.FolderDownloadApps);
+
             // Sem cache: o bucket pode servir versão antiga por até 1 h com o cache público padrão.
-            var url = AppInstallerVersionCheck.PublishedVersionUrl + "?t=" + DateTime.UtcNow.Ticks;
+            var url = AppInstallerVersionCheck.VersioningParamsUrl(appsFolder) + "?t=" + DateTime.UtcNow.Ticks;
             var json = await Http.GetStringAsync(url).ConfigureAwait(false);
             return AppInstallerVersionCheck.ParsePublishedVersion(json);
         }

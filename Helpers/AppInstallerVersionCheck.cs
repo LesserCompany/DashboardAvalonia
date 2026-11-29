@@ -8,7 +8,9 @@ namespace LesserDashboardClient.Helpers;
 /// (UpdateInstructionsPolicy) só abrir para quem está com o instalador obsoleto.
 /// - Instalado: o Inno Setup (AppInstaller/innusetup_config.iss, AppId abaixo) grava AppVersion = MyAppVersion como
 ///   DisplayVersion na entrada de desinstalação "{AppId}_is1". Sem entrada = instalador web antigo (não é Inno).
-/// - Publicado: JSON público no bucket (PublishedVersionUrl), ex.: {"version":"3.0"}.
+/// - Publicado: campo installerVersion do VersioningParams.json do "AppInstaller" na pasta de apps do ambiente do
+///   usuário (apps / apps-beta / apps-alpha, resolvida pelo GetTargetEnvironment como nos outros apps), ex.:
+///   {"newestVersion":"005", ..., "installerVersion":"3.0"}. Gravado pelo AppPublisher; a rotina de releases preserva.
 /// </summary>
 public static class AppInstallerVersionCheck
 {
@@ -18,8 +20,15 @@ public static class AppInstallerVersionCheck
     /// <summary>Nome da chave em ...\CurrentVersion\Uninstall que o Inno Setup cria.</summary>
     public const string UninstallKeyName = InnoAppId + "_is1";
 
-    /// <summary>Versão publicada do instalador. Atualizar ao publicar um instalador novo (mesmo valor do MyAppVersion).</summary>
-    public const string PublishedVersionUrl = "https://storage.googleapis.com/letspic-branding/apps/AppInstaller/InstallerVersion.json";
+    /// <summary>Pasta do AppInstaller dentro da pasta de apps do ambiente.</summary>
+    public const string AppFolderName = "AppInstaller";
+
+    /// <summary>Campo do VersioningParams.json com a versão do instalador (mesmo valor do MyAppVersion).</summary>
+    public const string InstallerVersionField = "installerVersion";
+
+    /// <summary>URL do VersioningParams.json do AppInstaller a partir da pasta de apps do ambiente.</summary>
+    public static string VersioningParamsUrl(string appsFolderUrl) =>
+        (appsFolderUrl ?? string.Empty).TrimEnd('/') + "/" + AppFolderName + "/VersioningParams.json";
 
     /// <summary>
     /// true = obsoleto (mostrar o aviso); false = em dia; null = não dá para saber (versão publicada ausente ou
@@ -50,14 +59,14 @@ public static class AppInstallerVersionCheck
         return true;
     }
 
-    /// <summary>Lê o campo "version" do JSON publicado; null se o JSON for inválido ou não tiver o campo.</summary>
+    /// <summary>Lê o campo installerVersion do VersioningParams.json; null se o JSON for inválido ou não tiver o campo.</summary>
     public static string? ParsePublishedVersion(string? json)
     {
         if (string.IsNullOrWhiteSpace(json))
             return null;
         try
         {
-            var token = JObject.Parse(json)["version"];
+            var token = JObject.Parse(json)[InstallerVersionField];
             // Número ("version": 3.1) formatado sem cultura: em pt-BR o ToString() daria "3,1".
             var value = token switch
             {
