@@ -61,5 +61,8 @@ public class ProfessionalUsernameSuffixTests
         Assert.That(ProfessionalUsernameSuffix.IsValidTypedPart(ProfessionalUsernameSuffix.TypedPart("@euphoria", "euphoria@joao")), Is.False, "formato antigo");
         Assert.That(ProfessionalUsernameSuffix.InvalidCharacters("jo ão@x"), Is.EqualTo(new[] { "espaço", "ã", "@" }));
         Assert.That(ProfessionalUsernameSuffix.InvalidCharacters("joao"), Is.Empty);
+        Assert.That(ProfessionalUsernameSuffix.IsValidTypedPart(new string('a', ProfessionalUsernameSuffix.MaxLength)), Is.True, "no máximo");
+        Assert.That(ProfessionalUsernameSuffix.IsValidTypedPart(new string('a', ProfessionalUsernameSuffix.MaxLength + 1)), Is.False, "longo");
+        Assert.That(ProfessionalUsernameSuffix.MaxLength, Is.EqualTo(30), "mesmo valor do servidor (PgService.ProfessionalUsernameMaxLength)");
     }
 }

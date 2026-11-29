@@ -5728,6 +5728,11 @@ public partial class CollectionsViewModel : ViewModelBase
                 CreateProfessionalErrorMessage = $"Nome de usuário deve ter pelo menos {ProfessionalUsernameSuffix.MinLength} caracteres.";
                 return;
             }
+            if (!ProfessionalUsernameSuffix.HasMaxLength(typedUsername))
+            {
+                CreateProfessionalErrorMessage = $"Nome de usuário deve ter no máximo {ProfessionalUsernameSuffix.MaxLength} caracteres (antes do @empresa).";
+                return;
+            }
             if (!ProfessionalUsernameSuffix.StartsWithLetterOrDigit(typedUsername))
             {
                 CreateProfessionalErrorMessage = "Nome de usuário deve começar com uma letra ou um número.";

@@ -171,9 +171,10 @@
             <StackPanel Spacing="2" Margin="0,6,0,0">
               <TextBlock Classes="helper" Margin="0" FontWeight="SemiBold" Text="{Tr 'Username rules title'}"/>
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBlock Text="✓" Foreground="#16A34A" FontWeight="Bold" IsVisible="{Binding NewProfessionalUsernameHasMinLength}"/>
-                <TextBlock Text="✗" Foreground="#DC2626" FontWeight="Bold" IsVisible="{Binding !NewProfessionalUsernameHasMinLength}"/>
-                <TextBlock Classes="helper" Margin="0" TextWrapping="Wrap" Text="{Tr 'Username rule min length'}"/>
+                <TextBlock Text="✓" Foreground="#16A34A" FontWeight="Bold" IsVisible="{Binding NewProfessionalUsernameHasValidLength}"/>
+                <TextBlock Text="✗" Foreground="#DC2626" FontWeight="Bold" IsVisible="{Binding !NewProfessionalUsernameHasValidLength}"/>
+                <TextBlock Classes="helper" Margin="0" TextWrapping="Wrap" Text="{Tr 'Username rule length'}"/>
+                <TextBlock Classes="helper" Margin="0" Text="{Binding NewProfessionalUsernameLengthText, StringFormat='({0})'}"/>
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <TextBlock Text="✓" Foreground="#16A34A" FontWeight="Bold" IsVisible="{Binding NewProfessionalUsernameStartsWithLetterOrDigit}"/>

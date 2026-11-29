@@ -12,6 +12,7 @@ namespace LesserDashboardClient.Helpers
     {
         public const string Separator = "@";
         public const int MinLength = 4;
+        public const int MaxLength = 30;   // mesmo valor de PgService.ProfessionalUsernameMaxLength
 
         // Caracteres aceitos no nome: letras sem acento, números, '.', '-', '_'.
         public static bool IsAllowed(char c) => char.IsAsciiLetterOrDigit(c) || c == '.' || c == '-' || c == '_';
@@ -55,13 +56,15 @@ namespace LesserDashboardClient.Helpers
 
         public static bool HasMinLength(string typedPart, int minLength = MinLength) => typedPart.Length >= minLength;
 
+        public static bool HasMaxLength(string typedPart, int maxLength = MaxLength) => typedPart.Length <= maxLength;
+
         public static bool StartsWithLetterOrDigit(string typedPart) =>
             typedPart.Length > 0 && char.IsAsciiLetterOrDigit(typedPart[0]);
 
         public static bool HasOnlyAllowedCharacters(string typedPart) => typedPart.All(IsAllowed);
 
         public static bool IsValidTypedPart(string typedPart, int minLength = MinLength) =>
-            HasMinLength(typedPart, minLength) && StartsWithLetterOrDigit(typedPart) && HasOnlyAllowedCharacters(typedPart);
+            HasMinLength(typedPart, minLength) && HasMaxLength(typedPart) && StartsWithLetterOrDigit(typedPart) && HasOnlyAllowedCharacters(typedPart);
 
         // Caracteres digitados que não são aceitos, sem repetir, do jeito que aparecem na tela
         // (espaço vira "espaço"). Vazio se está tudo certo.
