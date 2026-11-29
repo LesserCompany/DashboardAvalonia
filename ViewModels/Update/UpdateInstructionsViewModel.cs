@@ -55,7 +55,11 @@ public partial class UpdateInstructionsViewModel : ViewModelBase
         StepsTitle = content.StepsTitle;
         DismissLabel = content.DismissLabel;
         DismissNote = content.DismissNote ?? string.Empty;
-        InstalledVersionText = string.IsNullOrWhiteSpace(installedVersion) ? string.Empty : $"Versão instalada: {installedVersion}";
+        // Só no modo Store, onde a versão é a do pacote que vai ser atualizado. No "Reinstale em 3 passos" a versão
+        // seria a do Dashboard, mas a tela trata do AppInstaller: não mostra.
+        InstalledVersionText = decision.Mode == UpdateInstructionsMode.ReinstallFromZip || string.IsNullOrWhiteSpace(installedVersion)
+            ? string.Empty
+            : $"Versão instalada: {installedVersion}";
 
         bool highlightSteps = decision.Mode == UpdateInstructionsMode.ReinstallFromZip;
         Steps = content.Steps

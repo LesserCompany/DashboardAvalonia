@@ -5,7 +5,10 @@ public enum InstallSource
 {
     /// <summary>Fora de pacote e fora da pasta do instalador web (ex.: rodando pelo Visual Studio).</summary>
     Unknown,
-    /// <summary>Instalador web antigo (Documentos\Separacao\apps, baixado do Azure).</summary>
+    /// <summary>
+    /// Aberto pelo AppInstaller (Documentos\Separacao\apps): tanto o instalador web antigo quanto o AppInstaller do
+    /// Inno Setup põem os apps nessa pasta. Qual dos dois, e se está em dia, sai de AppInstallerVersionCheck.
+    /// </summary>
     LegacyWeb,
     /// <summary>Pacote MSIX assinado pela Microsoft Store.</summary>
     MicrosoftStore,
@@ -74,7 +77,8 @@ public sealed record UpdateInstructionsDecision(UpdateInstructionsMode Mode, boo
 /// Decide se a tela de instruções de atualização abre no startup, em que modo e se bloqueia o app.
 /// - Store + update obrigatório: modo Store, bloqueante (fechar encerra o app).
 /// - Store + update opcional: modo Store, com "Mais tarde".
-/// - Instalador web antigo: sempre modo zip, com "Mais tarde" (migração antes de o Azure ser desligado).
+/// - Aberto pelo AppInstaller (pasta Separacao\apps): modo zip, com "Mais tarde", só se o AppInstaller da máquina for
+///   mais antigo que o publicado (ou não for o do Inno Setup). Em dia, ou sem saber a versão publicada: nada.
 /// - Pacote instalado pelo zip: nada (já está na distribuição nova).
 /// - Dashboard aberto pela landing (host MAUI), que já mostrou o aviso opcional: não repete.
 /// Usado também pelo host MAUI da landing (arquivo linkado no SecureWebViewApp.csproj).
@@ -96,7 +100,13 @@ public static class UpdateInstructionsPolicy
         return false;
     }
 
-    public static UpdateInstructionsDecision Decide(InstallSource source, StoreUpdateState storeState, bool checkedByLanding = false)
+    /// <param name="appInstallerObsolete">
+    /// Resultado de AppInstallerVersionCheck.IsObsolete para a origem LegacyWeb: true = obsoleto, false = em dia,
+    /// null = não deu para saber. Padrão true: quem não checa a versão (host MAUI da landing) mantém o comportamento
+    /// anterior.
+    /// </param>
+    public static UpdateInstructionsDecision Decide(InstallSource source, StoreUpdateState storeState, bool checkedByLanding = false,
+        bool? appInstallerObsolete = true)
     {
         if (checkedByLanding && source == InstallSource.MicrosoftStore && storeState == StoreUpdateState.Optional)
             return UpdateInstructionsDecision.Hidden;
@@ -104,7 +114,9 @@ public static class UpdateInstructionsPolicy
         switch (source)
         {
             case InstallSource.LegacyWeb:
-                return new UpdateInstructionsDecision(UpdateInstructionsMode.ReinstallFromZip, IsBlocking: false);
+                return appInstallerObsolete == true
+                    ? new UpdateInstructionsDecision(UpdateInstructionsMode.ReinstallFromZip, IsBlocking: false)
+                    : UpdateInstructionsDecision.Hidden;
 
             case InstallSource.MicrosoftStore:
                 return storeState switch

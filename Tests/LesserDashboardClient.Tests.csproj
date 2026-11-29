@@ -34,6 +34,7 @@
     <Compile Include="..\Helpers\ReleaseNotesTarget.cs" Link="Helpers\ReleaseNotesTarget.cs" />
     <Compile Include="..\Helpers\NewCollectionSeparator.cs" Link="Helpers\NewCollectionSeparator.cs" />
     <Compile Include="..\Helpers\UpdateInstructionsPolicy.cs" Link="Helpers\UpdateInstructionsPolicy.cs" />
+    <Compile Include="..\Helpers\AppInstallerVersionCheck.cs" Link="Helpers\AppInstallerVersionCheck.cs" />
     <Compile Include="..\Helpers\UpdateLinks.cs" Link="Helpers\UpdateLinks.cs" />
     <Compile Include="..\Helpers\UpdateInstructionsContent.cs" Link="Helpers\UpdateInstructionsContent.cs" />
     <Compile Include="..\Models\ProfessionalEditChanges.cs" Link="Models\ProfessionalEditChanges.cs" />

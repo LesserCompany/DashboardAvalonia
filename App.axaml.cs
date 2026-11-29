@@ -185,7 +185,7 @@ public partial class App : Application
     /// (Helpers/UpdateInstructionsPolicy; arquitetura em docs/arquitetura/tela-instrucoes-atualizacao.html):
     /// - Store + update obrigatório → tela bloqueante (fechar encerra o app)
     /// - Store + update opcional → tela com "Mais tarde"
-    /// - Instalador web antigo (Azure) → tela "reinstale pelo letspic.zip", a cada abertura
+    /// - Aberto pelo AppInstaller com AppInstaller obsoleto (ou o web antigo) → tela "reinstale pelo letspic.zip", a cada abertura
     /// Para ver a tela sem update real: variável LETSPIC_UPDATE_SCREEN_DEMO = store-required | store-optional | zip.
     /// </summary>
     private static void ScheduleStartupUpdateCheck(IClassicDesktopStyleApplicationLifetime desktop)
@@ -227,9 +227,18 @@ public partial class App : Application
             ? await store.CheckStoreUpdatesAsync().ConfigureAwait(false)
             : StoreUpdateState.None;
 
-        UpdateInstructionsDecision decision = UpdateInstructionsPolicy.Decide(source, state, checkedByLanding);
+        // Aberto pelo AppInstaller: o aviso só abre se o AppInstaller da máquina estiver obsoleto
+        // (Helpers/AppInstallerVersionCheck: registro do Inno Setup × JSON publicado no bucket).
+        bool? appInstallerObsolete = null;
+        string? installedInstaller = null, publishedInstaller = null;
+        if (source == InstallSource.LegacyWeb)
+            (appInstallerObsolete, installedInstaller, publishedInstaller) = await LesserDashboardClient.Services.AppInstallerVersionService.CheckAsync().ConfigureAwait(false);
+
+        UpdateInstructionsDecision decision = UpdateInstructionsPolicy.Decide(source, state, checkedByLanding, appInstallerObsolete);
         SharedClientSide.Helpers.AppInstaller.MsixLog(
-            $"Startup update: source={source}, store={state}, checkedByLanding={checkedByLanding}, mode={decision.Mode}, blocking={decision.IsBlocking}");
+            $"Startup update: source={source}, store={state}, checkedByLanding={checkedByLanding}, " +
+            $"appInstaller instalado={installedInstaller ?? "(nenhum)"} publicado={publishedInstaller ?? "(?)"} obsoleto={appInstallerObsolete?.ToString() ?? "?"}, " +
+            $"mode={decision.Mode}, blocking={decision.IsBlocking}");
         return decision;
     }
 
