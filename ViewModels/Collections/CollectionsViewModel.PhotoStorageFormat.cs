@@ -9,8 +9,9 @@ using SharedClientSide.ServerInteraction;
 namespace LesserDashboardClient.ViewModels.Collections;
 
 // Formato em que o Uploader grava as fotos da coleção (JPEG ou WebP). Servidor em SetCollectionPhotoStorageFormat_v2.
-// Padrão: coleção NOVA criada pelo formulário nasce em WebP; coleção existente (reenvio/salvar) mantém o formato que
-// já tem, a menos que a opção escondida seja usada. Dois pontos escondidos, ambos com Ctrl+Shift+Y:
+// Opção "Gravar fotos em WebP" do formulário: MARCADA por padrão e escondida (só aparece com Ctrl+Shift+Y). Vale só
+// para coleção NOVA; coleção antiga (reenvio/salvar) nunca muda de formato, a menos que a opção seja aberta e alterada
+// nela. Dois pontos escondidos, ambos com Ctrl+Shift+Y:
 //  - tela da coleção (CollectionView): painel para trocar o formato de uma coleção existente;
 //  - formulários de criação/reenvio (NewCollection, NewCollectionPreConfigured): opção "Gravar fotos em WebP" nas
 //    configurações avançadas, aplicada logo depois de a coleção ser gravada e antes de abrir o Uploader.
@@ -56,18 +57,18 @@ public partial class CollectionsViewModel
     // ---- Formulário de criação/reenvio ----
 
     [ObservableProperty] private bool isFormPhotoStorageFormatOptionVisible;
-    [ObservableProperty] private bool formStoresPhotosAsWebP;
+    [ObservableProperty] private bool formStoresPhotosAsWebP = true;   // padrão: marcada
 
-    // Definido em SubmitCollectionAsync antes de gravar: true = o código não existia na lista (coleção nova).
+    // Definido em SubmitCollectionAsync antes de gravar: true = o código não existia em nenhuma lista (coleção nova).
     private bool _formIsNewCollection;
 
-    // Formato a gravar no servidor para a coleção do formulário: a escolha da opção escondida, se aberta; senão WebP
-    // para coleção nova; null = não mexe (coleção existente fica como está).
+    // Formato a gravar no servidor para a coleção do formulário. Coleção nova: o valor da opção (marcada = WebP, por
+    // padrão). Coleção antiga: null (não mexe), salvo se a opção escondida foi aberta para ela.
     private string? FormChosenPhotoStorageFormat()
     {
-        if (IsFormPhotoStorageFormatOptionVisible)
-            return FormStoresPhotosAsWebP ? ProfessionalTask.PHOTO_STORAGE_FORMAT_WEBP : ProfessionalTask.PHOTO_STORAGE_FORMAT_JPEG;
-        return _formIsNewCollection ? ProfessionalTask.PHOTO_STORAGE_FORMAT_WEBP : null;
+        if (!_formIsNewCollection && !IsFormPhotoStorageFormatOptionVisible)
+            return null;
+        return FormStoresPhotosAsWebP ? ProfessionalTask.PHOTO_STORAGE_FORMAT_WEBP : ProfessionalTask.PHOTO_STORAGE_FORMAT_JPEG;
     }
 
     public void ToggleFormPhotoStorageFormatOption()
@@ -75,23 +76,24 @@ public partial class CollectionsViewModel
         IsFormPhotoStorageFormatOptionVisible = !IsFormPhotoStorageFormatOptionVisible;
         if (IsFormPhotoStorageFormatOptionVisible)
         {
-            // Reenvio de coleção existente: começa no formato atual dela. Coleção nova: WebP (padrão).
+            // Coleção antiga: mostra o formato atual dela. Coleção nova: mantém o valor da opção (marcada por padrão).
             var code = TbCollectionName?.Trim();
             var existing = string.IsNullOrEmpty(code) ? null
-                : (SelectedCollection?.classCode == code ? SelectedCollection : CollectionsList.FirstOrDefault(c => c.classCode == code));
-            FormStoresPhotosAsWebP = existing == null || existing.StoresPhotosAsWebP;
+                : (SelectedCollection?.classCode == code ? SelectedCollection : FindCollectionInAnyList(code));
+            if (existing != null)
+                FormStoresPhotosAsWebP = existing.StoresPhotosAsWebP;
         }
     }
 
     private void ResetFormPhotoStorageFormatOption()
     {
         IsFormPhotoStorageFormatOptionVisible = false;
-        FormStoresPhotosAsWebP = false;
+        FormStoresPhotosAsWebP = true;   // volta ao padrão (marcada)
         _formIsNewCollection = false;
     }
 
-    // Grava no servidor o formato do formulário (FormChosenPhotoStorageFormat): WebP em coleção nova, ou a escolha da
-    // opção escondida. Coleção existente sem a opção aberta: não grava nada. false = falhou (já avisou).
+    // Grava no servidor o formato do formulário (FormChosenPhotoStorageFormat). Coleção antiga sem a opção aberta: não
+    // grava nada. false = falhou (já avisou).
     private async Task<bool> ApplyFormPhotoStorageFormatAsync(string classCode)
     {
         var format = FormChosenPhotoStorageFormat();
@@ -128,8 +130,7 @@ public partial class CollectionsViewModel
             }
             catch
             {
-                // Sem resposta: vale o formato do formulário (WebP em coleção nova, ou a escolha da opção escondida);
-                // coleção existente sem escolha fica JPEG.
+                // Sem resposta: vale o formato do formulário; coleção antiga sem escolha fica JPEG.
                 var chosen = FormChosenPhotoStorageFormat();
                 pt.PhotoStorageFormat = chosen == ProfessionalTask.PHOTO_STORAGE_FORMAT_WEBP ? chosen : null;
             }
