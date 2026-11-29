@@ -57,9 +57,9 @@ public static class UpdateInstructionsContentFactory
                 {
                     new UpdateStep(1, "Baixe a versão nova", "O arquivo letspic.zip vai para a sua pasta Downloads.",
                         UpdateStepAction.DownloadZip, "Baixar letspic.zip", IsPrimaryAction: true),
-                    new UpdateStep(2, "Abra o instalador", "Abra o letspic.zip baixado e dê dois cliques no instalador do LetsPic que está dentro dele.",
+                    new UpdateStep(2, "Instale", "Abra o letspic.zip baixado, abra o instalador que está dentro dele e siga as instruções até o fim.",
                         UpdateStepAction.None, null, IsPrimaryAction: false),
-                    new UpdateStep(3, "Instale por cima", "Siga as instruções do instalador até o fim. Ao terminar, abra o LetsPic normalmente.",
+                    new UpdateStep(3, "Reinicie o LetsPic", "Feche o LetsPic e abra de novo.",
                         UpdateStepAction.None, null, IsPrimaryAction: false)
                 },
                 DismissLabel: dismissLabel,
