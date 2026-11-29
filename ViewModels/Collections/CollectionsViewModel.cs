@@ -4721,6 +4721,9 @@ public partial class CollectionsViewModel : ViewModelBase
                 }
             }
 
+            // Antes de gravar: coleção nova nasce em WebP (padrão); reenvio mantém o formato que já tem.
+            _formIsNewCollection = FindCollectionInAnyList(TbCollectionName?.Trim()) == null && !CheckIfClassAlreadyExists(TbCollectionName);
+
             CollectionCreationQueue.Enqueue(TbCollectionName);
             
             // CORREÇÃO: Normalizar os paths removendo barras finais para evitar duplicação no backend
