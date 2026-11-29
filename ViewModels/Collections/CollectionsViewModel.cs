@@ -1755,13 +1755,26 @@ public partial class CollectionsViewModel : ViewModelBase
     // --- Timer: lista de coleções ---
     private System.Timers.Timer? _timerCollectionsListRefresh;
 
+    /// <summary>
+    /// Fotos que não esperam mais pelo reconhecimento: as reconhecidas mais as RECOGNITION_NOT_REQUESTED (foto de
+    /// upload direto com arquivo irregular, que nunca será reconhecida). Coleção que chega já separada segue como
+    /// antes: só as reconhecidas contam.
+    /// </summary>
+    private int RecognitionSettledCount()
+    {
+        if (ServerProgressValues == null) return 0;
+        return SelectedCollection?.UploadPhotosAreAlreadySorted == true
+            ? ServerProgressValues.done
+            : ServerProgressValues.GetRecognitionSettled();
+    }
+
     /// <summary>Indica se rec + OCR + tratamento estão em 100%. Se true, não faz polling; só atualiza ao clicar na coleção.</summary>
     private bool IsServerProgressFullyComplete()
     {
         if (ServerProgressValues == null || SelectedCollection == null) return false;
         return CollectionReprocessRules.IsFullyComplete(
             ServerProgressValues.total,
-            ServerProgressValues.done,
+            RecognitionSettledCount(),
             ServerProgressValues.ocr,
             ServerProgressValues.autoTreated,
             SelectedCollection.OCR == true,
@@ -1807,8 +1820,8 @@ public partial class CollectionsViewModel : ViewModelBase
             SelectedCollectionIsCanceled = SelectedCollection?.BillingCancelled == true;
             UploadComplete = SelectedCollection?.UploadComplete == true;
             if (ServerProgressValues != null)
-                BtTagSortIsEnabled = ServerProgressValues.done >= ServerProgressValues.total;
-            if (ServerProgressValues?.done >= ServerProgressValues?.total == true)
+                BtTagSortIsEnabled = RecognitionSettledCount() >= ServerProgressValues.total;
+            if (ServerProgressValues != null && RecognitionSettledCount() >= ServerProgressValues.total)
                 ActionsButtonsIsVisible = true;
             BtExportIsEnabled = SelectedSeparationFile != null;
             BtDownloadHdIsEnabled = SelectedCollection?.UploadHD == true;
@@ -4714,7 +4727,7 @@ public partial class CollectionsViewModel : ViewModelBase
                 }
             }
 
-            // Antes de gravar: coleção nova nasce em WebP (padrão); reenvio mantém o formato que já tem.
+            // Antes de gravar: coleção nova nasce em WebP; reenvio mantém o formato que já tem.
             _formIsNewCollection = FindCollectionInAnyList(TbCollectionName?.Trim()) == null && !CheckIfClassAlreadyExists(TbCollectionName);
 
             CollectionCreationQueue.Enqueue(TbCollectionName);
@@ -4774,9 +4787,9 @@ public partial class CollectionsViewModel : ViewModelBase
             if (saveOnly)
             {
                 await SaveCollectionSettingsWithoutUploadAsync(pt);
-                // Opção escondida de formato (Ctrl+Shift+Y): "Salvar" também grava a escolha.
-                if (await ApplyFormPhotoStorageFormatAsync(pt.classCode))
-                    ResetFormPhotoStorageFormatOption();
+                // Coleção nova salva sem envio também nasce em WebP.
+                if (await ApplyNewCollectionPhotoStorageFormatAsync(pt.classCode))
+                    _formIsNewCollection = false;
                 return;
             }
 
