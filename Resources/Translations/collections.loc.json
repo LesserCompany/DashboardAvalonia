@@ -122,7 +122,8 @@
   },
   "Login:": { "en-US": "Login:", "pt-BR": "Login:" },
   "Username rules title": { "en-US": "The username (before the @company):", "pt-BR": "O nome de usuário (antes do @empresa):" },
-  "Username rule length": { "en-US": "has from 4 to 30 characters", "pt-BR": "tem de 4 a 30 caracteres" },
+  "Username rule min length": { "en-US": "has at least 4 characters", "pt-BR": "tem no mínimo 4 caracteres" },
+  "Username rule max length": { "en-US": "must have at most 30 characters", "pt-BR": "deve ter no máximo 30 caracteres" },
   "Username rule starts with": { "en-US": "starts with a letter or a number", "pt-BR": "começa com uma letra ou um número" },
   "Username rule allowed chars": {
     "en-US": "uses only letters without accents (a-z), numbers (0-9), dot (.), hyphen (-) and underscore (_)",

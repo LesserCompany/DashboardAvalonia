@@ -80,9 +80,8 @@ public partial class CollectionsViewModel
     public bool HasNewProfessionalUsernameTyped => NewProfessionalTypedPart.Length > 0;
     public bool NewProfessionalUsernameHasMinLength => ProfessionalUsernameSuffix.HasMinLength(NewProfessionalTypedPart);
     public bool NewProfessionalUsernameHasMaxLength => ProfessionalUsernameSuffix.HasMaxLength(NewProfessionalTypedPart);
-    public bool NewProfessionalUsernameHasValidLength => NewProfessionalUsernameHasMinLength && NewProfessionalUsernameHasMaxLength;
-    // "12/30" ao lado da regra de tamanho.
-    public string NewProfessionalUsernameLengthText => $"{NewProfessionalTypedPart.Length}/{ProfessionalUsernameSuffix.MaxLength}";
+    // A regra do máximo só aparece quando a pessoa chega no limite (sem contador, para não induzir a usar tudo).
+    public bool NewProfessionalUsernameReachedMaxLength => NewProfessionalTypedPart.Length >= ProfessionalUsernameSuffix.MaxLength;
     public bool NewProfessionalUsernameStartsWithLetterOrDigit => ProfessionalUsernameSuffix.StartsWithLetterOrDigit(NewProfessionalTypedPart);
     public bool NewProfessionalUsernameHasOnlyAllowedCharacters => ProfessionalUsernameSuffix.HasOnlyAllowedCharacters(NewProfessionalTypedPart);
     public bool IsNewProfessionalUsernameValid => ProfessionalUsernameSuffix.IsValidTypedPart(NewProfessionalTypedPart);
@@ -107,8 +106,7 @@ public partial class CollectionsViewModel
         OnPropertyChanged(nameof(HasNewProfessionalUsernameTyped));
         OnPropertyChanged(nameof(NewProfessionalUsernameHasMinLength));
         OnPropertyChanged(nameof(NewProfessionalUsernameHasMaxLength));
-        OnPropertyChanged(nameof(NewProfessionalUsernameHasValidLength));
-        OnPropertyChanged(nameof(NewProfessionalUsernameLengthText));
+        OnPropertyChanged(nameof(NewProfessionalUsernameReachedMaxLength));
         OnPropertyChanged(nameof(NewProfessionalUsernameStartsWithLetterOrDigit));
         OnPropertyChanged(nameof(NewProfessionalUsernameHasOnlyAllowedCharacters));
         OnPropertyChanged(nameof(IsNewProfessionalUsernameValid));
