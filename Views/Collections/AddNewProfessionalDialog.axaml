@@ -163,6 +163,10 @@
               <Run Text="{Tr 'Login:'}"/>
               <Run Text="{Binding NewProfessionalFinalUsername}" FontWeight="SemiBold"/>
             </TextBlock>
+            <TextBlock Classes="helper"
+                       TextWrapping="Wrap"
+                       IsVisible="{Binding NewProfessionalFinalUsername, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       Text="{Tr 'Professional login exact hint'}"/>
             <TextBlock Classes="helper" Text="{Tr 'Username login help'}"/>
           </StackPanel>
         </Border>

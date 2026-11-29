@@ -37,6 +37,17 @@ namespace LesserDashboardClient.Helpers
             return t;
         }
 
+        // Company do usuário logado, a partir do resultado do Login: User.company (na company = o username dela);
+        // company antiga com o campo vazio usa o próprio username. null = não dá para saber.
+        public static string? CompanyFromLogin(string? company, string? userType, string? username)
+        {
+            if (!string.IsNullOrWhiteSpace(company))
+                return company.Trim();
+            if (userType == "companies" && !string.IsNullOrWhiteSpace(username))
+                return username.Trim();
+            return null;
+        }
+
         public static bool IsValidTypedPart(string typedPart, int minLength) =>
             typedPart.Length >= minLength && typedPart.All(IsAllowed);
     }

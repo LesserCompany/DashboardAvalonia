@@ -121,6 +121,10 @@
     "pt-BR": "O nome da empresa é colocado depois do nome de usuário."
   },
   "Login:": { "en-US": "Login:", "pt-BR": "Login:" },
+  "Professional login exact hint": {
+    "en-US": "This is the login the professional must type to sign in, exactly as shown (upper and lower case matter).",
+    "pt-BR": "É este o login que o profissional deve digitar para entrar, exatamente como aparece (maiúsculas e minúsculas fazem diferença)."
+  },
   "Manage professionals": { "en-US": "Manage professionals", "pt-BR": "Gerenciar profissionais" },
   "Edit permissions": { "en-US": "Edit permissions", "pt-BR": "Editar permissões" },
   "Edit professional": { "en-US": "Edit professional", "pt-BR": "Editar profissional" },

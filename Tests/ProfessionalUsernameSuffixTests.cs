@@ -37,4 +37,14 @@ public class ProfessionalUsernameSuffixTests
         Assert.That(ProfessionalUsernameSuffix.IsValidTypedPart(ProfessionalUsernameSuffix.TypedPart("@euphoria", "joão"), 4), Is.False, "acento");
         Assert.That(ProfessionalUsernameSuffix.IsValidTypedPart(ProfessionalUsernameSuffix.TypedPart("@euphoria", "Luiz@teste"), 4), Is.False, "não dá para escolher outra company");
     }
+
+    [Test]
+    public void CompanyFromLogin_usa_company_do_login_e_username_da_company_como_reserva()
+    {
+        Assert.That(ProfessionalUsernameSuffix.CompanyFromLogin(" euphoria ", "companies", "euphoria"), Is.EqualTo("euphoria"));
+        Assert.That(ProfessionalUsernameSuffix.CompanyFromLogin(null, "companies", "Euphoria"), Is.EqualTo("Euphoria"), "company antiga sem o campo");
+        Assert.That(ProfessionalUsernameSuffix.CompanyFromLogin("euphoria", "professionals", "joao@euphoria"), Is.EqualTo("euphoria"));
+        Assert.That(ProfessionalUsernameSuffix.CompanyFromLogin(null, "professionals", "joao"), Is.Null, "professional sem company não vira sufixo");
+        Assert.That(ProfessionalUsernameSuffix.CompanyFromLogin("  ", null, null), Is.Null);
+    }
 }

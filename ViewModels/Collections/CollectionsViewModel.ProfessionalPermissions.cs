@@ -72,16 +72,18 @@ public partial class CollectionsViewModel
 
     private async Task LoadNewProfessionalUsernameSuffixAsync()
     {
-        try
-        {
-            var r = await GlobalAppStateViewModel.lfc.GetCompanyDetails();
-            var suffix = r?.success == true ? ProfessionalUsernameSuffix.FromCompany(r.Content?.company) : string.Empty;
-            await Dispatcher.UIThread.InvokeAsync(() => NewProfessionalUsernameSuffix = suffix);
-        }
-        catch
-        {
-            // Sem sufixo na tela; CreateNewProfessionalCommand tenta de novo com os dados da empresa.
-        }
+        var suffix = ProfessionalUsernameSuffix.FromCompany(ResolveCompanyUsernameForNewProfessional());
+        await Dispatcher.UIThread.InvokeAsync(() => NewProfessionalUsernameSuffix = suffix);
+    }
+
+    // Username da company dona do professional novo, tirado do resultado do Login (quem entrou), sem rede.
+    // Antes vinha de GetCompanyDetails_v2, que também lê o ss-visualizer e responde falha quando ele está fora:
+    // o preview do login ficava só com o "username". User.company da company = o username dela; company antiga
+    // com o campo vazio usa o próprio username (só a company cadastra professionals). null = sessão sem usuário.
+    private static string? ResolveCompanyUsernameForNewProfessional()
+    {
+        var user = GlobalAppStateViewModel.lfc?.loginResult?.User;
+        return user == null ? null : ProfessionalUsernameSuffix.CompanyFromLogin(user.company, user.userType, user.username);
     }
 
     // ---- Cadastro: permissões iniciais ----

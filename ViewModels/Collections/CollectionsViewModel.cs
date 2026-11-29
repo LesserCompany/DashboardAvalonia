@@ -5750,15 +5750,15 @@ public partial class CollectionsViewModel : ViewModelBase
                 return;
             }
 
-            // Obter dados da empresa
-            var companyResult = await GlobalAppStateViewModel.lfc.GetCompanyDetails();
-            if (companyResult == null || !companyResult.success || companyResult.Content?.company == null)
+            // Empresa: do resultado do Login (ResolveCompanyUsernameForNewProfessional), sem depender do ss-visualizer.
+            var companyUsername = ResolveCompanyUsernameForNewProfessional();
+            if (string.IsNullOrEmpty(companyUsername))
             {
                 CreateProfessionalErrorMessage = "Não foi possível obter dados da empresa.";
                 return;
             }
 
-            var suffix = ProfessionalUsernameSuffix.FromCompany(companyResult.Content.company);
+            var suffix = ProfessionalUsernameSuffix.FromCompany(companyUsername);
             if (string.IsNullOrEmpty(suffix))
             {
                 CreateProfessionalErrorMessage = "Não foi possível montar o login: o nome da empresa não tem caracteres válidos.";
@@ -5771,7 +5771,7 @@ public partial class CollectionsViewModel : ViewModelBase
             {
                 username = ProfessionalUsernameSuffix.Build(suffix, typedUsername),
                 surname = string.IsNullOrWhiteSpace(TbNewProfessionalSurname) ? null : TbNewProfessionalSurname.Trim(),
-                company = companyResult.Content.company,
+                company = companyUsername,
                 contactMail = TbNewProfessionalEmail.Trim().ToLower()
             };
 
