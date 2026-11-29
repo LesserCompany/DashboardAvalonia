@@ -121,9 +121,25 @@
     "pt-BR": "O nome da empresa é colocado depois do nome de usuário."
   },
   "Login:": { "en-US": "Login:", "pt-BR": "Login:" },
+  "Username rules title": { "en-US": "The username (before the @company):", "pt-BR": "O nome de usuário (antes do @empresa):" },
+  "Username rule min length": { "en-US": "has at least 4 characters", "pt-BR": "tem pelo menos 4 caracteres" },
+  "Username rule starts with": { "en-US": "starts with a letter or a number", "pt-BR": "começa com uma letra ou um número" },
+  "Username rule allowed chars": {
+    "en-US": "uses only letters without accents (a-z), numbers (0-9), dot (.), hyphen (-) and underscore (_)",
+    "pt-BR": "usa só letras sem acento (a-z), números (0-9), ponto (.), hífen (-) e underscore (_)"
+  },
+  "Username rule not allowed": {
+    "en-US": "Not allowed: spaces, accents (á, ç, ã...), @ and other symbols. The @company is added automatically.",
+    "pt-BR": "Não pode: espaço, acento (á, ç, ã...), @ e outros símbolos. O @empresa é colocado automaticamente."
+  },
+  "Username rule lowercase": {
+    "en-US": "Upper case letters become lower case.",
+    "pt-BR": "Letras maiúsculas viram minúsculas."
+  },
+  "Not allowed:": { "en-US": "Not allowed:", "pt-BR": "Não pode:" },
   "Professional login exact hint": {
-    "en-US": "This is the login the professional must type to sign in, exactly as shown (upper and lower case matter).",
-    "pt-BR": "É este o login que o profissional deve digitar para entrar, exatamente como aparece (maiúsculas e minúsculas fazem diferença)."
+    "en-US": "This is the login the professional will use to sign in.",
+    "pt-BR": "É este o login que o profissional vai usar para entrar no sistema."
   },
   "Manage professionals": { "en-US": "Manage professionals", "pt-BR": "Gerenciar profissionais" },
   "Edit permissions": { "en-US": "Edit permissions", "pt-BR": "Editar permissões" },

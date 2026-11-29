@@ -11,7 +11,7 @@ public class ProfessionalUsernameSuffixTests
     public void Sufixo_e_arroba_mais_o_nome_da_company()
     {
         Assert.That(ProfessionalUsernameSuffix.FromCompany("euphoria"), Is.EqualTo("@euphoria"));
-        Assert.That(ProfessionalUsernameSuffix.FromCompany("  Claudio Denner "), Is.EqualTo("@ClaudioDenner"), "espaço não é aceito no login");
+        Assert.That(ProfessionalUsernameSuffix.FromCompany("  Claudio Denner "), Is.EqualTo("@claudiodenner"), "espaço não é aceito no login; minúsculas");
         Assert.That(ProfessionalUsernameSuffix.FromCompany("ação@x"), Is.EqualTo("@aox"), "acento e @ saem do sufixo");
         Assert.That(ProfessionalUsernameSuffix.FromCompany("   "), Is.Empty);
         Assert.That(ProfessionalUsernameSuffix.FromCompany(null), Is.Empty);
@@ -20,7 +20,7 @@ public class ProfessionalUsernameSuffixTests
     [Test]
     public void Login_final_junta_nome_e_sufixo_sem_repetir()
     {
-        Assert.That(ProfessionalUsernameSuffix.Build("@teste", "Luiz"), Is.EqualTo("Luiz@teste"));
+        Assert.That(ProfessionalUsernameSuffix.Build("@teste", "Luiz"), Is.EqualTo("luiz@teste"));
         Assert.That(ProfessionalUsernameSuffix.Build("@euphoria", " joao.silva "), Is.EqualTo("joao.silva@euphoria"));
         Assert.That(ProfessionalUsernameSuffix.Build("@euphoria", "joao@Euphoria"), Is.EqualTo("joao@euphoria"), "sufixo já digitado não duplica");
         Assert.That(ProfessionalUsernameSuffix.Build("@euphoria", ""), Is.Empty);
@@ -46,5 +46,20 @@ public class ProfessionalUsernameSuffixTests
         Assert.That(ProfessionalUsernameSuffix.CompanyFromLogin("euphoria", "professionals", "joao@euphoria"), Is.EqualTo("euphoria"));
         Assert.That(ProfessionalUsernameSuffix.CompanyFromLogin(null, "professionals", "joao"), Is.Null, "professional sem company não vira sufixo");
         Assert.That(ProfessionalUsernameSuffix.CompanyFromLogin("  ", null, null), Is.Null);
+    }
+
+    [Test]
+    public void Regras_do_login_novo_iguais_ao_servidor()
+    {
+        Assert.That(ProfessionalUsernameSuffix.FromCompany("Euphoria"), Is.EqualTo("@euphoria"), "sufixo em minúsculas");
+        Assert.That(ProfessionalUsernameSuffix.Build("@euphoria", "Joao.Silva"), Is.EqualTo("joao.silva@euphoria"), "login novo em minúsculas");
+        Assert.That(ProfessionalUsernameSuffix.IsValidTypedPart("1joao"), Is.True);
+        Assert.That(ProfessionalUsernameSuffix.StartsWithLetterOrDigit("....") , Is.False);
+        Assert.That(ProfessionalUsernameSuffix.IsValidTypedPart("...."), Is.False, "só símbolos");
+        Assert.That(ProfessionalUsernameSuffix.IsValidTypedPart("-joao"), Is.False);
+        Assert.That(ProfessionalUsernameSuffix.IsValidTypedPart("_joao"), Is.False);
+        Assert.That(ProfessionalUsernameSuffix.IsValidTypedPart(ProfessionalUsernameSuffix.TypedPart("@euphoria", "euphoria@joao")), Is.False, "formato antigo");
+        Assert.That(ProfessionalUsernameSuffix.InvalidCharacters("jo ão@x"), Is.EqualTo(new[] { "espaço", "ã", "@" }));
+        Assert.That(ProfessionalUsernameSuffix.InvalidCharacters("joao"), Is.Empty);
     }
 }

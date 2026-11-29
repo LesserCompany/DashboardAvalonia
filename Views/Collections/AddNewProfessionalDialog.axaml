@@ -167,7 +167,33 @@
                        TextWrapping="Wrap"
                        IsVisible="{Binding NewProfessionalFinalUsername, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                        Text="{Tr 'Professional login exact hint'}"/>
-            <TextBlock Classes="helper" Text="{Tr 'Username login help'}"/>
+            <!-- Regras do login novo (mesmas do servidor): marcadas ao vivo enquanto a pessoa digita -->
+            <StackPanel Spacing="2" Margin="0,6,0,0">
+              <TextBlock Classes="helper" Margin="0" FontWeight="SemiBold" Text="{Tr 'Username rules title'}"/>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="✓" Foreground="#16A34A" FontWeight="Bold" IsVisible="{Binding NewProfessionalUsernameHasMinLength}"/>
+                <TextBlock Text="✗" Foreground="#DC2626" FontWeight="Bold" IsVisible="{Binding !NewProfessionalUsernameHasMinLength}"/>
+                <TextBlock Classes="helper" Margin="0" TextWrapping="Wrap" Text="{Tr 'Username rule min length'}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="✓" Foreground="#16A34A" FontWeight="Bold" IsVisible="{Binding NewProfessionalUsernameStartsWithLetterOrDigit}"/>
+                <TextBlock Text="✗" Foreground="#DC2626" FontWeight="Bold" IsVisible="{Binding !NewProfessionalUsernameStartsWithLetterOrDigit}"/>
+                <TextBlock Classes="helper" Margin="0" TextWrapping="Wrap" Text="{Tr 'Username rule starts with'}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="✓" Foreground="#16A34A" FontWeight="Bold" IsVisible="{Binding NewProfessionalUsernameHasOnlyAllowedCharacters}"/>
+                <TextBlock Text="✗" Foreground="#DC2626" FontWeight="Bold" IsVisible="{Binding !NewProfessionalUsernameHasOnlyAllowedCharacters}"/>
+                <TextBlock Classes="helper" Margin="0" TextWrapping="Wrap" Text="{Tr 'Username rule allowed chars'}"/>
+              </StackPanel>
+              <TextBlock Classes="helper" Margin="20,0,0,0" TextWrapping="Wrap" Text="{Tr 'Username rule not allowed'}"/>
+              <TextBlock Margin="20,2,0,0"
+                         Foreground="#DC2626"
+                         FontWeight="SemiBold"
+                         TextWrapping="Wrap"
+                         IsVisible="{Binding NewProfessionalUsernameInvalidCharactersText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                         Text="{Binding NewProfessionalUsernameInvalidCharactersText}"/>
+              <TextBlock Classes="helper" Margin="20,0,0,0" TextWrapping="Wrap" Text="{Tr 'Username rule lowercase'}"/>
+            </StackPanel>
           </StackPanel>
         </Border>
 

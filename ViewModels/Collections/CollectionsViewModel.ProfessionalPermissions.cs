@@ -68,7 +68,38 @@ public partial class CollectionsViewModel
     /// <summary>Login que será criado (digitado + sufixo), mostrado embaixo do campo.</summary>
     public string NewProfessionalFinalUsername => ProfessionalUsernameSuffix.Build(NewProfessionalUsernameSuffix, TbNewProfessionalUsername);
 
-    partial void OnTbNewProfessionalUsernameChanged(string value) => OnPropertyChanged(nameof(NewProfessionalFinalUsername));
+    // Regras do nome (Helpers/ProfessionalUsernameSuffix, mesmas do servidor), mostradas na tela enquanto a pessoa digita.
+    private string NewProfessionalTypedPart => ProfessionalUsernameSuffix.TypedPart(NewProfessionalUsernameSuffix, TbNewProfessionalUsername);
+    public bool HasNewProfessionalUsernameTyped => NewProfessionalTypedPart.Length > 0;
+    public bool NewProfessionalUsernameHasMinLength => ProfessionalUsernameSuffix.HasMinLength(NewProfessionalTypedPart);
+    public bool NewProfessionalUsernameStartsWithLetterOrDigit => ProfessionalUsernameSuffix.StartsWithLetterOrDigit(NewProfessionalTypedPart);
+    public bool NewProfessionalUsernameHasOnlyAllowedCharacters => ProfessionalUsernameSuffix.HasOnlyAllowedCharacters(NewProfessionalTypedPart);
+    public bool IsNewProfessionalUsernameValid => ProfessionalUsernameSuffix.IsValidTypedPart(NewProfessionalTypedPart);
+
+    // "Não pode: ã, espaço" — vazio quando não há caractere proibido.
+    public string NewProfessionalUsernameInvalidCharactersText
+    {
+        get
+        {
+            var invalid = ProfessionalUsernameSuffix.InvalidCharacters(NewProfessionalTypedPart);
+            return invalid.Length == 0 ? string.Empty : Loc.Tr("Not allowed:", "Não pode:") + " " + string.Join("  ", invalid);
+        }
+    }
+
+    partial void OnTbNewProfessionalUsernameChanged(string value) => NotifyNewProfessionalUsernameRules();
+
+    partial void OnNewProfessionalUsernameSuffixChanged(string value) => NotifyNewProfessionalUsernameRules();
+
+    private void NotifyNewProfessionalUsernameRules()
+    {
+        OnPropertyChanged(nameof(NewProfessionalFinalUsername));
+        OnPropertyChanged(nameof(HasNewProfessionalUsernameTyped));
+        OnPropertyChanged(nameof(NewProfessionalUsernameHasMinLength));
+        OnPropertyChanged(nameof(NewProfessionalUsernameStartsWithLetterOrDigit));
+        OnPropertyChanged(nameof(NewProfessionalUsernameHasOnlyAllowedCharacters));
+        OnPropertyChanged(nameof(IsNewProfessionalUsernameValid));
+        OnPropertyChanged(nameof(NewProfessionalUsernameInvalidCharactersText));
+    }
 
     private async Task LoadNewProfessionalUsernameSuffixAsync()
     {

@@ -5723,16 +5723,21 @@ public partial class CollectionsViewModel : ViewModelBase
             // O login final é "{digitado}@{company}" (Helpers/ProfessionalUsernameSuffix); as regras valem para a
             // parte digitada. O sufixo da tela é refeito aqui com os dados da empresa logo abaixo.
             var typedUsername = ProfessionalUsernameSuffix.TypedPart(NewProfessionalUsernameSuffix, TbNewProfessionalUsername);
-            if (typedUsername.Length < 4)
+            if (!ProfessionalUsernameSuffix.HasMinLength(typedUsername))
             {
-                CreateProfessionalErrorMessage = "Nome de usuário deve ter pelo menos 4 caracteres.";
+                CreateProfessionalErrorMessage = $"Nome de usuário deve ter pelo menos {ProfessionalUsernameSuffix.MinLength} caracteres.";
                 return;
             }
-
-            // Validar formato do username (o '@' é só o separador do sufixo, não pode ser digitado)
-            if (!ProfessionalUsernameSuffix.IsValidTypedPart(typedUsername, 4))
+            if (!ProfessionalUsernameSuffix.StartsWithLetterOrDigit(typedUsername))
             {
-                CreateProfessionalErrorMessage = "Nome de usuário deve conter apenas letras, números, pontos, hífens e underscore.";
+                CreateProfessionalErrorMessage = "Nome de usuário deve começar com uma letra ou um número.";
+                return;
+            }
+            // O '@' é só o separador do sufixo, não pode ser digitado
+            if (!ProfessionalUsernameSuffix.HasOnlyAllowedCharacters(typedUsername))
+            {
+                CreateProfessionalErrorMessage = "Nome de usuário com caractere não permitido (" + string.Join(" ", ProfessionalUsernameSuffix.InvalidCharacters(typedUsername))
+                    + "). Use só letras sem acento, números, ponto (.), hífen (-) e underscore (_).";
                 return;
             }
 
