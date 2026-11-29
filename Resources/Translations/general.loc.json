@@ -308,8 +308,8 @@
     "pt-BR": "Você ainda não tem acesso a nenhuma área"
   },
   "Ask the company administrator to grant you permissions in Manage professionals.": {
-    "en-US": "Ask the company administrator to grant you permissions in Manage professionals.",
-    "pt-BR": "Peça ao administrador da empresa para liberar suas permissões em Gerenciar profissionais."
+    "en-US": "Ask the company administrator to grant you permissions in Manage users.",
+    "pt-BR": "Peça ao administrador da empresa para liberar suas permissões em Gerenciar usuários."
   },
   "Permissions:": {
     "en-US": "Permissions:",

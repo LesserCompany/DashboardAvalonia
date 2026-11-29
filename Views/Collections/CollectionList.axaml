@@ -38,8 +38,17 @@
                     Cursor="Hand"
                     ToolTip.Tip="{Tr 'Create and remove professionals of your company'}">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
-                    <Svg Path="/Assets/icons/person.svg" Width="18" Height="18" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Tr 'Manage professionals'}" VerticalAlignment="Center" />
+                    <!-- Ícone "usuários" desenhado em XAML: o Svg com currentColor saía preto e sumia no modo escuro.
+                         Cor Accent (laranja da marca, igual nos dois temas). -->
+                    <Viewbox Width="20" Height="20" VerticalAlignment="Center" IsHitTestVisible="False">
+                      <Canvas Width="24" Height="24">
+                        <Path Data="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"/>
+                        <Ellipse Canvas.Left="5" Canvas.Top="3" Width="8" Height="8" Stroke="{DynamicResource Accent}" StrokeThickness="2"/>
+                        <Path Data="M22 21v-2a4 4 0 0 0-3-3.87" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"/>
+                        <Path Data="M16 3.13a4 4 0 0 1 0 7.75" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"/>
+                      </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="{Tr 'Manage professionals'}" VerticalAlignment="Center" FontWeight="SemiBold" />
                 </StackPanel>
             </Button>
             <!-- Abas: trilho sólido + aba ativa sólida + hover (CollectionsTab* no App.axaml, light/dark) -->

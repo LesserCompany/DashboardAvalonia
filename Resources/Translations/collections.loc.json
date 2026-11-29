@@ -141,7 +141,7 @@
     "en-US": "This is the login the professional will use to sign in.",
     "pt-BR": "É este o login que o profissional vai usar para entrar no sistema."
   },
-  "Manage professionals": { "en-US": "Manage professionals", "pt-BR": "Gerenciar profissionais" },
+  "Manage professionals": { "en-US": "Manage users", "pt-BR": "Gerenciar usuários" },
   "Edit permissions": { "en-US": "Edit permissions", "pt-BR": "Editar permissões" },
   "Edit professional": { "en-US": "Edit professional", "pt-BR": "Editar profissional" },
   "The login cannot be changed: collections keep the login of their separator.": {
@@ -172,8 +172,8 @@
     "pt-BR": "As permissões não estão disponíveis neste ambiente."
   },
   "Create and remove professionals of your company": {
-    "en-US": "Create and remove professionals of your company",
-    "pt-BR": "Criar e remover os profissionais da sua empresa"
+    "en-US": "Create and remove your company's users and set their permissions",
+    "pt-BR": "Criar e remover os usuários da sua empresa e definir as permissões deles"
   },
   "Choose what this professional can see and do. You can leave it empty.": {
     "en-US": "Choose what this professional can see and do. You can leave it empty.",
