@@ -12,13 +12,16 @@ public class UpdateInstructionsContentTests
     private static readonly UpdateInstructionsDecision StoreRequired = UpdateInstructionsPolicy.Decide(InstallSource.MicrosoftStore, StoreUpdateState.Mandatory);
     private static readonly UpdateInstructionsDecision StoreOptional = UpdateInstructionsPolicy.Decide(InstallSource.MicrosoftStore, StoreUpdateState.Optional);
 
-    // Desinstalar fecha o app e some esta tela com o link: baixar tem de vir antes.
+    // O instalador novo instala por cima do antigo: baixar, abrir e instalar, sem passo de desinstalar.
     [Test]
-    public void Modo_zip_baixa_antes_de_desinstalar()
+    public void Modo_zip_baixa_e_instala_por_cima_sem_desinstalar()
     {
-        var actions = UpdateInstructionsContentFactory.For(ZipMode).Steps.Select(s => s.Action).ToList();
+        var steps = UpdateInstructionsContentFactory.For(ZipMode).Steps;
+        var actions = steps.Select(s => s.Action).ToList();
 
-        Assert.That(actions, Is.EqualTo(new[] { UpdateStepAction.DownloadZip, UpdateStepAction.OpenInstalledApps, UpdateStepAction.None }));
+        Assert.That(actions, Is.EqualTo(new[] { UpdateStepAction.DownloadZip, UpdateStepAction.None, UpdateStepAction.None }));
+        Assert.That(actions, Does.Not.Contain(UpdateStepAction.OpenInstalledApps));
+        Assert.That(steps.Any(s => s.Title.Contains("Desinstal") || s.Detail.Contains("Desinstal")), Is.False);
     }
 
     [Test]
