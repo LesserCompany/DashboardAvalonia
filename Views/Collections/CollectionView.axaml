@@ -47,29 +47,53 @@
                          HorizontalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Vertical" Spacing="6" HorizontalAlignment="Center">
-            <Button Command="{Binding CopyCollectionCpfsCommand, Source={x:Static vm:CollectionsViewModel.Instance}}"
-                    CommandParameter="{Binding SelectedCollection}"
-                    IsEnabled="{Binding CollectionCpfsCommandsEnabled, Source={x:Static vm:CollectionsViewModel.Instance}}"
+            <!-- CPFs dos participantes: um botão com menu (Copiar / Gerenciar), cada opção com a descrição à vista.
+                 O ⓘ sinaliza que há explicação; a tooltip aparece ao passar o mouse no botão e em cada opção. -->
+            <Button IsEnabled="{Binding CollectionCpfsCommandsEnabled, Source={x:Static vm:CollectionsViewModel.Instance}}"
                     HorizontalAlignment="Center"
                     Padding="12,8"
                     MinHeight="36"
-                    ToolTip.Tip="{Tr 'Copy all CPFs of this collection'}">
+                    Cursor="Hand"
+                    ToolTip.ShowDelay="250"
+                    ToolTip.Tip="{Tr 'CPF actions tooltip'}">
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                  <MenuItem Command="{Binding CopyCollectionCpfsCommand, Source={x:Static vm:CollectionsViewModel.Instance}}"
+                            CommandParameter="{Binding SelectedCollection, Source={x:Static vm:CollectionsViewModel.Instance}}"
+                            Cursor="Hand"
+                            ToolTip.Tip="{Tr 'Copy all CPFs of this collection'}">
+                    <MenuItem.Icon>
+                      <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8C8;" FontSize="14" VerticalAlignment="Center"/>
+                    </MenuItem.Icon>
+                    <MenuItem.Header>
+                      <StackPanel Spacing="2" MaxWidth="320">
+                        <TextBlock Text="{Tr 'Copy CPFs'}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Tr 'Copy CPFs description'}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource MetaFg}"/>
+                      </StackPanel>
+                    </MenuItem.Header>
+                  </MenuItem>
+                  <MenuItem Command="{Binding ManageCollectionCpfsCommand, Source={x:Static vm:CollectionsViewModel.Instance}}"
+                            CommandParameter="{Binding SelectedCollection, Source={x:Static vm:CollectionsViewModel.Instance}}"
+                            Cursor="Hand"
+                            ToolTip.Tip="{Tr 'Open CPF protection for this collection filter'}">
+                    <MenuItem.Icon>
+                      <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8F1;" FontSize="14" VerticalAlignment="Center"/>
+                    </MenuItem.Icon>
+                    <MenuItem.Header>
+                      <StackPanel Spacing="2" MaxWidth="320">
+                        <TextBlock Text="{Tr 'Manage CPF'}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Tr 'Manage CPF description'}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource MetaFg}"/>
+                      </StackPanel>
+                    </MenuItem.Header>
+                  </MenuItem>
+                </MenuFlyout>
+              </Button.Flyout>
               <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8C8;" FontSize="14" VerticalAlignment="Center"/>
-                <TextBlock Text="{Tr 'Copy CPFs'}" VerticalAlignment="Center"/>
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE779;" FontSize="14" VerticalAlignment="Center"/>
+                <TextBlock Text="{Tr 'CPFs'}" VerticalAlignment="Center"/>
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE946;" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource MetaFg}"/>
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70D;" FontSize="10" VerticalAlignment="Center"/>
                 <ui:ProgressRing IsVisible="{Binding CopyingCollectionCpfs}" VerticalAlignment="Center" BorderThickness="3" IsIndeterminate="True" Width="14" Height="14"/>
-              </StackPanel>
-            </Button>
-            <Button Command="{Binding ManageCollectionCpfsCommand, Source={x:Static vm:CollectionsViewModel.Instance}}"
-                    CommandParameter="{Binding SelectedCollection}"
-                    IsEnabled="{Binding CollectionCpfsCommandsEnabled, Source={x:Static vm:CollectionsViewModel.Instance}}"
-                    HorizontalAlignment="Center"
-                    Padding="12,8"
-                    MinHeight="36"
-                    ToolTip.Tip="{Tr 'Open CPF protection for this collection filter'}">
-              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8F1;" FontSize="14" VerticalAlignment="Center"/>
-                <TextBlock Text="{Tr 'Manage CPF'}" VerticalAlignment="Center"/>
                 <ui:ProgressRing IsVisible="{Binding ManagingCollectionCpfs}" VerticalAlignment="Center" BorderThickness="3" IsIndeterminate="True" Width="14" Height="14"/>
               </StackPanel>
             </Button>
@@ -83,6 +107,7 @@
                     Background="{DynamicResource SystemControlBackgroundAccentBrush}"
                     Foreground="White"
                     BorderThickness="0"
+                    Cursor="Hand"
                     ToolTip.Tip="{Tr 'Open share dialog for this collection'}">
               <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72D;" FontSize="14" VerticalAlignment="Center"/>
@@ -291,9 +316,9 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Vertical" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button Command="{Binding CopyCollectionCpfsCommand, Source={x:Static vm:CollectionsViewModel.Instance}}"
-                        CommandParameter="{Binding SelectedCollection}"
-                        IsEnabled="{Binding CollectionCpfsCommandsEnabled, Source={x:Static vm:CollectionsViewModel.Instance}}"
+                <!-- CPFs dos participantes: um botão com menu (Copiar / Gerenciar), cada opção com a descrição à vista.
+                     O ⓘ sinaliza que há explicação; a tooltip aparece ao passar o mouse no botão e em cada opção. -->
+                <Button IsEnabled="{Binding CollectionCpfsCommandsEnabled, Source={x:Static vm:CollectionsViewModel.Instance}}"
                         HorizontalAlignment="Right"
                         Padding="12,8"
                         MinHeight="36"
@@ -301,27 +326,47 @@
                         Background="{DynamicResource CardBg}"
                         BorderBrush="{DynamicResource CardBorder}"
                         BorderThickness="1"
-                        ToolTip.Tip="{Tr 'Copy all CPFs of this collection'}">
+                        Cursor="Hand"
+                        ToolTip.ShowDelay="250"
+                        ToolTip.Tip="{Tr 'CPF actions tooltip'}">
+                  <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                      <MenuItem Command="{Binding CopyCollectionCpfsCommand, Source={x:Static vm:CollectionsViewModel.Instance}}"
+                                CommandParameter="{Binding SelectedCollection, Source={x:Static vm:CollectionsViewModel.Instance}}"
+                                Cursor="Hand"
+                                ToolTip.Tip="{Tr 'Copy all CPFs of this collection'}">
+                        <MenuItem.Icon>
+                          <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8C8;" FontSize="14" VerticalAlignment="Center"/>
+                        </MenuItem.Icon>
+                        <MenuItem.Header>
+                          <StackPanel Spacing="2" MaxWidth="320">
+                            <TextBlock Text="{Tr 'Copy CPFs'}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Tr 'Copy CPFs description'}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource MetaFg}"/>
+                          </StackPanel>
+                        </MenuItem.Header>
+                      </MenuItem>
+                      <MenuItem Command="{Binding ManageCollectionCpfsCommand, Source={x:Static vm:CollectionsViewModel.Instance}}"
+                                CommandParameter="{Binding SelectedCollection, Source={x:Static vm:CollectionsViewModel.Instance}}"
+                                Cursor="Hand"
+                                ToolTip.Tip="{Tr 'Open CPF protection for this collection filter'}">
+                        <MenuItem.Icon>
+                          <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8F1;" FontSize="14" VerticalAlignment="Center"/>
+                        </MenuItem.Icon>
+                        <MenuItem.Header>
+                          <StackPanel Spacing="2" MaxWidth="320">
+                            <TextBlock Text="{Tr 'Manage CPF'}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Tr 'Manage CPF description'}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource MetaFg}"/>
+                          </StackPanel>
+                        </MenuItem.Header>
+                      </MenuItem>
+                    </MenuFlyout>
+                  </Button.Flyout>
                   <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8C8;" FontSize="14" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Tr 'Copy CPFs'}" VerticalAlignment="Center"/>
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE779;" FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Tr 'CPFs'}" VerticalAlignment="Center"/>
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE946;" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource MetaFg}"/>
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70D;" FontSize="10" VerticalAlignment="Center"/>
                     <ui:ProgressRing IsVisible="{Binding CopyingCollectionCpfs}" VerticalAlignment="Center" BorderThickness="3" IsIndeterminate="True" Width="14" Height="14"/>
-                  </StackPanel>
-                </Button>
-                <Button Command="{Binding ManageCollectionCpfsCommand, Source={x:Static vm:CollectionsViewModel.Instance}}"
-                        CommandParameter="{Binding SelectedCollection}"
-                        IsEnabled="{Binding CollectionCpfsCommandsEnabled, Source={x:Static vm:CollectionsViewModel.Instance}}"
-                        HorizontalAlignment="Right"
-                        Padding="12,8"
-                        MinHeight="36"
-                        CornerRadius="8"
-                        Background="{DynamicResource CardBg}"
-                        BorderBrush="{DynamicResource CardBorder}"
-                        BorderThickness="1"
-                        ToolTip.Tip="{Tr 'Open CPF protection for this collection filter'}">
-                  <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8F1;" FontSize="14" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Tr 'Manage CPF'}" VerticalAlignment="Center"/>
                     <ui:ProgressRing IsVisible="{Binding ManagingCollectionCpfs}" VerticalAlignment="Center" BorderThickness="3" IsIndeterminate="True" Width="14" Height="14"/>
                   </StackPanel>
                 </Button>
@@ -335,7 +380,8 @@
                         Background="{DynamicResource SystemControlBackgroundAccentBrush}"
                         Foreground="White"
                         BorderThickness="0"
-                        ToolTip.Tip="{Tr 'Open share dialog for this collection'}">
+                        Cursor="Hand"
+                    ToolTip.Tip="{Tr 'Open share dialog for this collection'}">
                   <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72D;" FontSize="14" VerticalAlignment="Center"/>
                     <TextBlock Text="{Tr 'Share'}" VerticalAlignment="Center"/>

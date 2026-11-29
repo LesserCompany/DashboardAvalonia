@@ -629,6 +629,19 @@
     "en-US": "Copy all CPFs of this collection",
     "pt-BR": "Copiar todos os CPFs desta coleção"
   },
+  "CPFs": { "en-US": "CPFs", "pt-BR": "CPFs" },
+  "CPF actions tooltip": {
+    "en-US": "Actions with the CPFs of this collection's participants: copy them or manage their protection.",
+    "pt-BR": "Ações com os CPFs dos participantes desta coleção: copiar ou gerenciar a proteção."
+  },
+  "Copy CPFs description": {
+    "en-US": "Copies all CPFs of this collection to the clipboard, separated by spaces.",
+    "pt-BR": "Copia todos os CPFs desta coleção para a área de transferência, separados por espaço."
+  },
+  "Manage CPF description": {
+    "en-US": "Opens CPF search already filled with this collection's CPFs, to manage their protection.",
+    "pt-BR": "Abre a Busca por CPF já com os CPFs desta coleção, para gerenciar a proteção deles."
+  },
   "Copy CPFs": {
     "en-US": "Copy CPFs",
     "pt-BR": "Copiar CPFs"
