@@ -15,6 +15,8 @@ public partial class CollectionsViewModel
 
     [ObservableProperty] private bool isFormRecognitionVersionOptionVisible;
     [ObservableProperty] private string formRecognitionVersion = CollectionRecognitionVersion.Current;
+    // false = o formulário mostra uma coleção que já existe: o seletor só exibe a versão dela.
+    [ObservableProperty] private bool isFormRecognitionVersionEditable = true;
 
     public void ToggleFormRecognitionVersionOption()
         => IsFormRecognitionVersionOptionVisible = !IsFormRecognitionVersionOptionVisible;
@@ -24,6 +26,16 @@ public partial class CollectionsViewModel
     {
         IsFormRecognitionVersionOptionVisible = false;
         FormRecognitionVersion = CollectionRecognitionVersion.Current;
+        IsFormRecognitionVersionEditable = true;
+    }
+
+    // Chamado ao abrir o formulário com uma coleção que já existe (ver/reenviar): o seletor mostra a versão dela,
+    // sem permitir trocar.
+    private void ShowFormRecognitionVersionOf(string? existingVersion)
+    {
+        IsFormRecognitionVersionOptionVisible = false;
+        FormRecognitionVersion = CollectionRecognitionVersion.ForSubmit(false, null, existingVersion);
+        IsFormRecognitionVersionEditable = false;
     }
 
     // Versão gravada no envio do formulário (regra em CollectionRecognitionVersion.ForSubmit).

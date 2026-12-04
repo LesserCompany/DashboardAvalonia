@@ -298,7 +298,9 @@
                               ToolTip.Tip="Teste interno. Vale só para coleção nova; coleção que já existe mantém a versão que tem.">
                     <TextBlock Text="Reconhecimento facial:" VerticalAlignment="Center" />
                     <ComboBox ItemsSource="{x:Static vm:CollectionsViewModel.RecognitionVersionOptions}"
-                              SelectedItem="{Binding FormRecognitionVersion, Mode=TwoWay}" MinWidth="90" />
+                              SelectedItem="{Binding FormRecognitionVersion, Mode=TwoWay}" MinWidth="90"
+                              IsEnabled="{Binding IsFormRecognitionVersionEditable}" />
+                    <TextBlock Text="(coleção já criada: não muda)" IsVisible="{Binding !IsFormRecognitionVersionEditable}" VerticalAlignment="Center" FontSize="11" Opacity="0.7" />
                   </StackPanel>
                     
                   <!-- Graduates Section - Oculto quando for apenas tratamento -->

@@ -4021,6 +4021,7 @@ public partial class CollectionsViewModel : ViewModelBase
             // Também quando já estava em visualização e só a coleção mudou (OnIsViewingCollectionConfigChanged não dispara).
             RefreshViewedCollectionCombo();
             TbCollectionName = SelectedCollection.classCode;
+            ShowFormRecognitionVersionOf(SelectedCollection.RecognitionVersion);
             TbEventFolder = SelectedCollection.originalEventsFolder;
             TbRecFolder = SelectedCollection.originalRecFolder;
             CbUploadedPhotosAreAlreadySorted = SelectedCollection.UploadPhotosAreAlreadySorted;
