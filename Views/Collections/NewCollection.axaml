@@ -293,6 +293,13 @@
                   </StackPanel>
                   <CheckBox IsChecked="{Binding CbAllowDeletedProductionToBeFoundAnyone}" Content="{Tr 'Allow deleted production photos to be found by anyone'}" />
                   <CheckBox IsChecked="{Binding CbOcr, FallbackValue=False}" Content="{Tr 'OCR processing (In development)'}" />
+                  <!-- Escondido: Ctrl+Shift+Y mostra (CollectionsViewModel.RecognitionVersion.cs). Só vale para coleção nova. -->
+                  <StackPanel IsVisible="{Binding IsFormRecognitionVersionOptionVisible}" Orientation="Horizontal" Spacing="8"
+                              ToolTip.Tip="Teste interno. Vale só para coleção nova; coleção que já existe mantém a versão que tem.">
+                    <TextBlock Text="Reconhecimento facial:" VerticalAlignment="Center" />
+                    <ComboBox ItemsSource="{x:Static vm:CollectionsViewModel.RecognitionVersionOptions}"
+                              SelectedItem="{Binding FormRecognitionVersion, Mode=TwoWay}" MinWidth="90" />
+                  </StackPanel>
                     
                   <!-- Graduates Section - Oculto quando for apenas tratamento -->
                   <StackPanel IsVisible="{Binding !IsTreatmentOnlyCombo}" Spacing="6">

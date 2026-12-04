@@ -3714,6 +3714,7 @@ public partial class CollectionsViewModel : ViewModelBase
 
         GraduatesData.Clear();
         TbCollectionName = GenerateDynamicClassCode();
+        ResetFormRecognitionVersion();
         TbEventFolder = string.Empty;
         TbRecFolder = string.Empty;
         CbUploadedPhotosAreAlreadySorted = false;
@@ -3769,6 +3770,7 @@ public partial class CollectionsViewModel : ViewModelBase
 
         GraduatesData.Clear();
         TbCollectionName = GenerateDynamicClassCode();
+        ResetFormRecognitionVersion();
         TbEventFolder = string.Empty;
         TbRecFolder = string.Empty;
         CbUploadedPhotosAreAlreadySorted = false;
@@ -3825,6 +3827,7 @@ public partial class CollectionsViewModel : ViewModelBase
         _preConfiguredComboAuthority = options;
         GraduatesData.Clear();
         TbCollectionName = GenerateDynamicClassCode();
+        ResetFormRecognitionVersion();
         TbEventFolder = string.Empty;
         TbRecFolder = string.Empty;
         CbUploadedPhotosAreAlreadySorted = options.UploadedPhotosAreAlreadySorted;
@@ -4771,7 +4774,9 @@ public partial class CollectionsViewModel : ViewModelBase
 
                  IsTreatmentOnly = IsTreatmentOnlyCombo,
             };
-            pt.RecognitionVersion = CollectionRecognitionVersion.Current;
+            // Coleção nova: a versão escolhida no seletor escondido (Ctrl+Shift+Y), ou o padrão. Coleção existente: mantém
+            // a que tem (antes gravava sempre o padrão e desfazia uma coleção passada para outra versão).
+            pt.RecognitionVersion = RecognitionVersionForSubmit(pt.classCode);
             if (CbEnableAutoTreatment == true)
             {
                 pt.AutoTreatmentVersion = "2.0";

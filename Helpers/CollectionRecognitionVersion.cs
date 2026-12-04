@@ -1,4 +1,7 @@
-﻿namespace LesserDashboardClient.Helpers;
+﻿using System.Collections.Generic;
+using System.Linq;
+
+namespace LesserDashboardClient.Helpers;
 
 /// <summary>
 /// Versão de reconhecimento facial enviada na criação/atualização de coleção.
@@ -16,4 +19,18 @@
 public static class CollectionRecognitionVersion
 {
     public const string Current = "1.0";
+
+    /// <summary>Versões do seletor escondido (Ctrl+Shift+Y) nos formulários de coleção nova. "3.0" = V1 com os pesos
+    /// finetuned (teste em alpha).</summary>
+    public static IReadOnlyList<string> Options { get; } = new[] { "1.0", "2.0", "3.0" };
+
+    /// <summary>Versão gravada no envio do formulário. Coleção nova: a escolhida (ou <see cref="Current"/> se inválida).
+    /// Coleção que já existe: mantém a que tem, porque os vetores de cada versão são incompatíveis entre si e trocar
+    /// no meio misturaria os dois na mesma coleção.</summary>
+    public static string ForSubmit(bool isNewCollection, string? chosen, string? existingVersion)
+    {
+        if (isNewCollection)
+            return chosen != null && Options.Contains(chosen) ? chosen : Current;
+        return string.IsNullOrWhiteSpace(existingVersion) ? Current : existingVersion;
+    }
 }

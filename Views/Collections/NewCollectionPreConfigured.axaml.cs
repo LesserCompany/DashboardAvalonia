@@ -24,6 +24,37 @@ public partial class NewCollectionPreConfigured : UserControl
     {
         InitializeComponent();
         this.Loaded += NewCollectionPreConfigured_Loaded;
+        HookRecognitionVersionShortcut();
+    }
+
+    // Ctrl+Shift+Y mostra/esconde o seletor escondido do reconhecimento facial (1.0/2.0/3.0) nas configurações
+    // avançadas. Escutado na janela (túnel), só com este formulário visível. Ver CollectionsViewModel.RecognitionVersion.cs.
+    private TopLevel? _recognitionVersionTopLevel;
+
+    private void HookRecognitionVersionShortcut()
+    {
+        AttachedToVisualTree += (_, _) =>
+        {
+            _recognitionVersionTopLevel = TopLevel.GetTopLevel(this);
+            _recognitionVersionTopLevel?.AddHandler(KeyDownEvent, RecognitionVersionShortcut_KeyDown, RoutingStrategies.Tunnel);
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            _recognitionVersionTopLevel?.RemoveHandler(KeyDownEvent, RecognitionVersionShortcut_KeyDown);
+            _recognitionVersionTopLevel = null;
+        };
+    }
+
+    private void RecognitionVersionShortcut_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (!IsEffectivelyVisible || DataContext is not CollectionsViewModel vm)
+            return;
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.KeyModifiers.HasFlag(KeyModifiers.Shift)
+            && (e.Key == Key.Y || e.PhysicalKey == PhysicalKey.Y))
+        {
+            vm.ToggleFormRecognitionVersionOption();
+            e.Handled = true;
+        }
     }
 
     private void NewCollectionPreConfigured_Loaded(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
