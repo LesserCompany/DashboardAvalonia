@@ -6,12 +6,8 @@ namespace LesserDashboardClient.Tests;
 [TestFixture]
 public class CollectionRecognitionVersionTests
 {
-    // [FIX DE EMERGÊNCIA — 2026-09-22] Invertido temporariamente junto com CollectionRecognitionVersion.Current
-    // (ver comentário lá) — reverter os dois juntos quando o V2 estiver calibrado.
+    // Desde 2026-12-15 o padrão é 3.0: o servidor não troca mais a versão (liberação gradual removida).
     [Test]
-    public void Current_sempre_e_1_0()
-    {
-        Assert.That(CollectionRecognitionVersion.Current, Is.EqualTo("1.0"));
-        Assert.That(CollectionRecognitionVersion.Current, Is.Not.EqualTo("2.0"));
-    }
+    public void Current_e_3_0()
+        => Assert.That(CollectionRecognitionVersion.Current, Is.EqualTo("3.0"));
 }

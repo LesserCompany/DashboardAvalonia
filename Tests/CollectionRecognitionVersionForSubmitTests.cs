@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace LesserDashboardClient.Tests;
 
-// Seletor escondido do reconhecimento (Ctrl+Shift+Y): só coleção nova recebe a versão escolhida.
+// Seletor do reconhecimento (travado, Ctrl+Shift+Y destrava): só coleção nova recebe a versão escolhida.
 public class CollectionRecognitionVersionForSubmitTests
 {
     [TestCase("1.0")]

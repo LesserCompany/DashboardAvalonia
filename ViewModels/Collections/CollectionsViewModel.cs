@@ -4775,7 +4775,7 @@ public partial class CollectionsViewModel : ViewModelBase
 
                  IsTreatmentOnly = IsTreatmentOnlyCombo,
             };
-            // Coleção nova: a versão escolhida no seletor escondido (Ctrl+Shift+Y), ou o padrão. Coleção existente: mantém
+            // Coleção nova: a versão escolhida no seletor (travado; Ctrl+Shift+Y destrava), ou o padrão. Coleção existente: mantém
             // a que tem (antes gravava sempre o padrão e desfazia uma coleção passada para outra versão).
             pt.RecognitionVersion = RecognitionVersionForSubmit(pt.classCode);
             if (CbEnableAutoTreatment == true)

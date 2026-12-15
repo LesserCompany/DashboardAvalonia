@@ -5,23 +5,18 @@ namespace LesserDashboardClient.Helpers;
 
 /// <summary>
 /// Versão de reconhecimento facial enviada na criação/atualização de coleção.
-/// A UI não oferece 1.0 vs 2.0 pro usuário: este único valor decide pra todo mundo.
 ///
-/// [FIX DE EMERGÊNCIA — 2026-09-22, PEDIDO DO USUÁRIO] Temporariamente "1.0" em vez de "2.0": a
-/// calibração do V2 (SFace/deepface-service) contra o V1 não fechou (ver
-/// C:\Users\claud\Desktop\calibrarv2\PIPELINE_MAP.md, seções 6/7). Com RecognitionVersion="1.0",
-/// SS_FaceServicesVMCoordinatorV2 desvia pro serviço V1 (Facenet+FaceRecognition, Cloud Run) em vez
-/// do deepface-service, continuando 100% no Postgres — ver RunFaceServicesV1AndSaveResultsToPostgres
-/// (SharedServerSideClassLibrary/Storage/StorageOperationsNamespace/StorageOperations.UploadPhotoV3.cs)
-/// e o branch em SS_FaceServicesVMCoordinatorV2/Program.cs (RunPTEPostgres). Reverter pra "2.0" assim
-/// que o V2 estiver calibrado de verdade.
+/// Desde 2026-12-15 o padrão é "3.0" (V1 com os pesos finetuned do Lucas). Antes era "1.0" (fix de emergência de
+/// 2026-09-22, porque o 2.0/deepface não fechou a calibração) e o servidor trocava para "3.0" por uma liberação
+/// gradual (PgService.RecognitionV3Rollout), que sai do servidor junto com esta mudança: a partir daqui quem decide
+/// a versão da coleção nova é o Dashboard.
 /// </summary>
 public static class CollectionRecognitionVersion
 {
-    public const string Current = "1.0";
+    public const string Current = "3.0";
 
-    /// <summary>Versões do seletor escondido (Ctrl+Shift+Y) nos formulários de coleção nova. "3.0" = V1 com os pesos
-    /// finetuned (teste em alpha).</summary>
+    /// <summary>Versões do seletor nos formulários de coleção nova. O seletor fica visível, mas travado; Ctrl+Shift+Y destrava
+    /// (ver CollectionsViewModel.RecognitionVersion.cs).</summary>
     public static IReadOnlyList<string> Options { get; } = new[] { "1.0", "2.0", "3.0" };
 
     /// <summary>Versão gravada no envio do formulário. Coleção nova: a escolhida (ou <see cref="Current"/> se inválida).
