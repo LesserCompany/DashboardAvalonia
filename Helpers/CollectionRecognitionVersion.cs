@@ -16,8 +16,9 @@ public static class CollectionRecognitionVersion
     public const string Current = "3.0";
 
     /// <summary>Versões do seletor nos formulários de coleção nova. O seletor fica visível, mas travado; Ctrl+Shift+Y destrava
-    /// (ver CollectionsViewModel.RecognitionVersion.cs).</summary>
-    public static IReadOnlyList<string> Options { get; } = new[] { "1.0", "2.0", "3.0" };
+    /// (ver CollectionsViewModel.RecognitionVersion.cs). "3.1" (2026-12-15) = serviço unificado face-unified (FaceNet e
+    /// FaceRecognition numa chamada, porta 8089 nas VMs); vetores de FaceRecognition incompatíveis com os do 3.0/1.0.</summary>
+    public static IReadOnlyList<string> Options { get; } = new[] { "1.0", "2.0", "3.0", "3.1" };
 
     /// <summary>Versão gravada no envio do formulário. Coleção nova: a escolhida (ou <see cref="Current"/> se inválida).
     /// Coleção que já existe: mantém a que tem, porque os vetores de cada versão são incompatíveis entre si e trocar

@@ -9,6 +9,7 @@ public class CollectionRecognitionVersionForSubmitTests
     [TestCase("1.0")]
     [TestCase("2.0")]
     [TestCase("3.0")]
+    [TestCase("3.1")]
     public void ColecaoNova_GravaAVersaoEscolhida(string escolhida)
         => Assert.That(CollectionRecognitionVersion.ForSubmit(true, escolhida, null), Is.EqualTo(escolhida));
 
@@ -21,6 +22,7 @@ public class CollectionRecognitionVersionForSubmitTests
     [TestCase("1.0")]
     [TestCase("2.0")]
     [TestCase("3.0")]
+    [TestCase("3.1")]
     public void ColecaoExistente_MantemAVersaoQueTem_MesmoComOutraEscolhida(string atual)
         => Assert.That(CollectionRecognitionVersion.ForSubmit(false, "3.0" == atual ? "1.0" : "3.0", atual), Is.EqualTo(atual));
 
@@ -31,5 +33,5 @@ public class CollectionRecognitionVersionForSubmitTests
 
     [Test]
     public void OpcoesDoSeletor()
-        => Assert.That(CollectionRecognitionVersion.Options, Is.EqualTo(new[] { "1.0", "2.0", "3.0" }));
+        => Assert.That(CollectionRecognitionVersion.Options, Is.EqualTo(new[] { "1.0", "2.0", "3.0", "3.1" }));
 }
