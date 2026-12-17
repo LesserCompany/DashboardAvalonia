@@ -174,16 +174,6 @@
                   <DataGridTextColumn Header="{Tr 'CPF'}" Binding="{Binding CPF, Mode=TwoWay}" FontSize="8" />
                   <DataGridTextColumn Header="{Tr 'Name'}" Binding="{Binding Name, Mode=TwoWay}" FontSize="8" />
                   <DataGridTextColumn Header="{Tr 'Email'}" Binding="{Binding Email, Mode=TwoWay}" FontSize="8" />
-                  <DataGridTextColumn Header="{Tr 'Max photos'}" Binding="{Binding MaxPhotos}" FontSize="8" />
-
-                  <DataGridTextColumn Binding="{Binding MaxPhotosForTreatmentRequest}">
-                    <DataGridTextColumn.Header>
-                      <TextBlock Text="{Tr 'Max photos to enhancement'}"
-                                 TextWrapping="Wrap"
-                                 MaxWidth="100"
-                                 TextAlignment="Center" />
-                    </DataGridTextColumn.Header>
-                  </DataGridTextColumn>
 
                   <DataGridTextColumn Binding="{Binding FreePhotosFromThisClassCode}"
                                       IsVisible="{Binding DataContext.IsPhotoSalesEnabled, ElementName=root}">
@@ -195,10 +185,11 @@
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
 
-                  <DataGridCheckBoxColumn Binding="{Binding GraduateCanViewAllPhotosFromThisClassCode, TargetNullValue=False}"
-                                          IsVisible="{Binding DataContext.IsPhotoSalesEnabled, ElementName=root}">
+                  <DataGridCheckBoxColumn Binding="{Binding GraduateCanViewAllPhotosFromThisClassCode, Converter={StaticResource RequiresPhotoApprovalConverter}}"
+                                          IsVisible="{Binding DataContext.IsOpenToEveryone, ElementName=root}">
                     <DataGridCheckBoxColumn.Header>
-                      <TextBlock Text="{Tr 'Graduate can view all photos from this class'}"
+                      <TextBlock Text="{Tr 'Only sees their own photos'}"
+                                 ToolTip.Tip="{Tr 'Only sees their own photos tooltip'}"
                                  TextWrapping="Wrap"
                                  MaxWidth="100"
                                  TextAlignment="Center" />

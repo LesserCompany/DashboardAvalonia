@@ -18,7 +18,7 @@ namespace LesserDashboardClient.ViewModels.Invoices
         }
 
         //private string baseUrl = "http://localhost:5173/invoices/";
-        private string baseUrl = "https://graduates-explorer.lesser.biz/invoices/";
+        private string baseUrl = "https://dashboard.letspic.com.br/invoices/";
         private string _url = "";
         public string Url
         {

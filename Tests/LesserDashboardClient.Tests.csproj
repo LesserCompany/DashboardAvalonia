@@ -25,8 +25,11 @@
     <Compile Include="..\Helpers\CollectionReprocessRules.cs" Link="Helpers\CollectionReprocessRules.cs" />
     <Compile Include="..\Helpers\CollectionsListRefreshSettings.cs" Link="Helpers\CollectionsListRefreshSettings.cs" />
     <Compile Include="..\Helpers\CollectionSubmitRules.cs" Link="Helpers\CollectionSubmitRules.cs" />
+    <Compile Include="..\Helpers\CollectionShareRules.cs" Link="Helpers\CollectionShareRules.cs" />
+    <Compile Include="..\Helpers\PhotoApprovalRules.cs" Link="Helpers\PhotoApprovalRules.cs" />
     <Compile Include="..\Helpers\PartialAutoTreatmentFeature.cs" Link="Helpers\PartialAutoTreatmentFeature.cs" />
     <Compile Include="..\Helpers\PartialAutoTreatmentPresentation.cs" Link="Helpers\PartialAutoTreatmentPresentation.cs" />
+    <Compile Include="..\Helpers\GraduateSpreadsheetLayout.cs" Link="Helpers\GraduateSpreadsheetLayout.cs" />
     <Compile Include="..\Services\CollectionComboMatcher.cs" Link="Services\CollectionComboMatcher.cs" />
     <Compile Include="..\Models\CollectionComboOptions.cs" Link="Models\CollectionComboOptions.cs" />
     <Compile Include="..\Models\ProfessionalPermissionOptions.cs" Link="Models\ProfessionalPermissionOptions.cs" />

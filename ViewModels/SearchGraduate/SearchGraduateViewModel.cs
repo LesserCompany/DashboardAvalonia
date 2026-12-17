@@ -11,7 +11,7 @@ namespace LesserDashboardClient.ViewModels.SearchGraduate
         }
 
         //private string baseUrl = "http://localhost:5173";
-        private string baseUrl = "https://graduates-explorer.lesser.biz";
+        private string baseUrl = "https://dashboard.letspic.com.br";
 
         private int _selectedSectionIndex;
 

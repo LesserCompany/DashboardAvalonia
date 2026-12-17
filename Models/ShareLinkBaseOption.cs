@@ -5,7 +5,7 @@
 /// </summary>
 public class ShareLinkBaseOption
 {
-    /// <summary>Domínio personalizado; null = visualizador.lesser.biz.</summary>
+    /// <summary>Domínio personalizado; null = visualizador.letspic.com.br.</summary>
     public string? CustomDomain { get; init; }
 
     public string DisplayLabel { get; init; } = string.Empty;

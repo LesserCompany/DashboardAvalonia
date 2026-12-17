@@ -81,7 +81,7 @@
             </Button>
             <Button Command="{Binding OpenShareCollectionDialogCommand, Source={x:Static vm:CollectionsViewModel.Instance}}"
                     CommandParameter="{Binding SelectedCollection}"
-                    IsVisible="{Binding IsSelectedCollectionPhotoSalesEnabled}"
+                    IsVisible="{Binding IsSelectedCollectionShareVisible}"
                     HorizontalAlignment="Center"
                     Padding="12,8"
                     MinHeight="36"
@@ -291,7 +291,7 @@
                   </Button>
                   <Button Command="{Binding OpenShareCollectionDialogCommand, Source={x:Static vm:CollectionsViewModel.Instance}}"
                           CommandParameter="{Binding SelectedCollection}"
-                          IsVisible="{Binding IsSelectedCollectionPhotoSalesEnabled}"
+                          IsVisible="{Binding IsSelectedCollectionShareVisible}"
                           Margin="3"
                           Padding="12,8"
                           MinHeight="36"

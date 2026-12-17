@@ -13,7 +13,7 @@ namespace LesserDashboardClient.ViewModels.Personalize
             get => LesserFunctionClient.loginFileResult?.User?.loginToken ?? "";
         }
 
-        private string baseUrl = "https://graduates-explorer.lesser.biz/personalize/";
+        private string baseUrl = "https://dashboard.letspic.com.br/personalize/";
         private string _url = "";
 
         public string Url

@@ -429,9 +429,21 @@
     "en-US": "Total free photos per graduate:",
     "pt-BR": "Total de fotos grátis por formando:"
   },
-  "Graduate can view all photos from this class": {
-    "en-US": "Graduate can view all photos from this class",
-    "pt-BR": "Formando pode ver todas as fotos desta turma"
+  "Graduate needs approval to view photos from this class": {
+    "en-US": "Graduate needs approval to view photos from this class",
+    "pt-BR": "Formando precisa de aprovação para ver as fotos desta turma"
+  },
+  "Graduate needs approval to view photos from this class tooltip": {
+    "en-US": "Checked: the graduate signs in, sends a selfie and only sees the photos from this class after your company approves it. It applies to every graduate in the class. Unchecked: no approval is needed.",
+    "pt-BR": "Marcado: o formando entra com a conta dele, envia uma selfie e só vê as fotos desta turma depois que a sua empresa aprovar. Vale para todos os formandos da turma. Desmarcado: não precisa de aprovação."
+  },
+  "Only sees their own photos": {
+    "en-US": "Only sees their own photos",
+    "pt-BR": "Só vê as próprias fotos"
+  },
+  "Only sees their own photos tooltip": {
+    "en-US": "Applies only to this graduate. Checked: the tab with all the class photos is hidden for them, only their own photos appear. If the class requires approval, this changes nothing: everyone needs to be approved.",
+    "pt-BR": "Vale só para este formando. Marcado: a aba com todas as fotos da turma não aparece para ele, só as fotos dele. Se a turma exige aprovação, esta marca não muda nada: todos precisam ser aprovados."
   },
   "Free photos from this class": {
     "en-US": "Free photos from this class",
@@ -669,9 +681,9 @@
     "en-US": "Link base",
     "pt-BR": "Base do link"
   },
-  "Default viewer (visualizador.lesser.biz)": {
-    "en-US": "Viewer — visualizador.lesser.biz (default)",
-    "pt-BR": "Visualizador — visualizador.lesser.biz (padrão)"
+  "Default viewer (visualizador.letspic.com.br)": {
+    "en-US": "Viewer — visualizador.letspic.com.br (default)",
+    "pt-BR": "Visualizador — visualizador.letspic.com.br (padrão)"
   },
   "Collection link": {
     "en-US": "Collection link",
@@ -786,8 +798,8 @@
     "pt-BR": "Dê acesso aos formandos para que vejam as próprias fotos separadas online! Ofereça tratamento apenas para as fotos que os formandos solicitarem, e, se quiser, forneça produtos como estojo personalizado e fotos impressas sob demanda."
   },
   "News_07_12_23_Content_2": {
-    "en-US": "See the online website to understand how it works: https://visualizador.lesser.biz (copy and paste in browser). Use CPF 123456 to enter.",
-    "pt-BR": "Veja o site online para entender como funciona: https://visualizador.lesser.biz (copie e cole no navegador). Utilize o CPF 123456 para entrar."
+    "en-US": "See the online website to understand how it works: https://visualizador.letspic.com.br (copy and paste in browser). Use CPF 123456 to enter.",
+    "pt-BR": "Veja o site online para entender como funciona: https://visualizador.letspic.com.br (copie e cole no navegador). Utilize o CPF 123456 para entrar."
   },
   "News_07_12_23_Content_3": {
     "en-US": "For more information, contact our support: +55 18 99688-0201.",

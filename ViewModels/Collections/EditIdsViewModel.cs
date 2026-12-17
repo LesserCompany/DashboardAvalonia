@@ -95,6 +95,8 @@ public partial class EditIdsViewModel : ObservableObject
     private readonly HashSet<long> _serverParticipantIds = new();
 
     public bool IsPhotoSalesEnabled => _collection.EnablePhotosSales == true;
+    /// <summary>Modo híbrido: só nele existe a aba com as fotos da turma.</summary>
+    public bool IsOpenToEveryone => _collection.AllowCPFsToSeeAllPhotos == true;
 
     public ObservableCollection<GraduateByCPFWithPhotos> GraduatesData { get; } = new();
 
@@ -298,17 +300,15 @@ public partial class EditIdsViewModel : ObservableObject
         return header + "\n\n" + string.Join("\n", failedLines);
     }
 
-    private static GraduateByCPF PrepareGraduateForUpload(GraduateByCPFWithPhotos g, string classCode, string company, bool photoSalesEnabled)
+    private static GraduateByCPF PrepareGraduateForUpload(GraduateByCPFWithPhotos g, string classCode, string company, bool openToEveryone)
     {
         g.ClassCode = classCode;
         g.Company = company;
         g.Blocked ??= false;
         g.BlockType = string.IsNullOrWhiteSpace(g.BlockType) ? GraduateByCPF.BlockTypes.WATERMARK : g.BlockType;
         g.RegistredBy ??= GraduateByCPF.RegistredByTypes.COMPANY;
-        if (!photoSalesEnabled)
-            g.GraduateCanViewAllPhotosFromThisClassCode = null;
-        else
-            g.GraduateCanViewAllPhotosFromThisClassCode = g.GraduateCanViewAllPhotosFromThisClassCode ?? false;
+        g.GraduateCanViewAllPhotosFromThisClassCode = PhotoApprovalRules.GraduateToSave(
+            openToEveryone, g.GraduateCanViewAllPhotosFromThisClassCode);
         return g;
     }
 
@@ -336,7 +336,7 @@ public partial class EditIdsViewModel : ObservableObject
 
         var grads = GraduatesData
             .Where(g => g != null && !string.IsNullOrWhiteSpace(g.CPF))
-            .Select(g => PrepareGraduateForUpload(g, _collection.classCode, _collection.companyUsername, IsPhotoSalesEnabled))
+            .Select(g => PrepareGraduateForUpload(g, _collection.classCode, _collection.companyUsername, IsOpenToEveryone))
             .Cast<GraduateByCPF>()
             .ToList();
 
@@ -430,7 +430,7 @@ public partial class EditIdsViewModel : ObservableObject
             return;
 
         var working = new ObservableCollection<GraduateByCPF>(GraduatesData.Cast<GraduateByCPF>());
-        await collectionsVm.GenerateAndOpenExcelForGraduatesAsync(working, _recFolder, CanEditCPFs, CPFsErrorMessage, IsPhotoSalesEnabled);
+        await collectionsVm.GenerateAndOpenExcelForGraduatesAsync(working, _recFolder, CanEditCPFs, CPFsErrorMessage, IsOpenToEveryone);
         ApplyImportedGraduates(working);
     }
 
@@ -441,7 +441,7 @@ public partial class EditIdsViewModel : ObservableObject
             return "Erro interno.";
 
         var working = new ObservableCollection<GraduateByCPF>(GraduatesData.Cast<GraduateByCPF>());
-        var err = collectionsVm.ImportGraduatesFromExcel(f, working, _recFolder, CanEditCPFs, CPFsErrorMessage, IsPhotoSalesEnabled, readParticipantId: true);
+        var err = collectionsVm.ImportGraduatesFromExcel(f, working, _recFolder, CanEditCPFs, CPFsErrorMessage, IsOpenToEveryone, readParticipantId: true);
         if (err != null)
             return err;
 
@@ -545,37 +545,39 @@ public partial class EditIdsViewModel : ObservableObject
         using var excel = new ExcelPackage();
         var ws = excel.Workbook.Worksheets.Add("Participantes");
 
-        var headers = new[]
+        // Sem "Max photos" e sem tratamento (ver GraduateSpreadsheetLayout). A importação segue aceitando planilhas
+        // antigas que ainda tragam essas colunas: ela acha cada coluna pelo cabeçalho.
+        var layout = GraduateSpreadsheetLayout.ParticipantsExportColumns;
+        int Col(GraduateSheetColumn column) => GraduateSpreadsheetLayout.ColumnNumber(layout, column);
+        string HeaderOf(GraduateSheetColumn column) => column switch
         {
-            ParticipantIdHeader,
-            TranslationHelper.Default.PHOTO_NAME,
-            TranslationHelper.Default.ID,
-            Loc.Tr("Name"),
-            "Email",
-            TranslationHelper.Default.MAX_PHOTOS,
-            TranslationHelper.Default.MAX_PHOTOS_FOR_TREATMENT,
-            TranslationHelper.Default.FREE_PHOTOS_FROM_THIS_CLASS_CODE,
-            TranslationHelper.Default.GRADUATE_CAN_VIEW_ALL_PHOTOS_FROM_THIS_CLASS_CODE,
-            TranslationHelper.Default.BLOCKED,
-            TranslationHelper.Default.BLOCK_MODE
+            GraduateSheetColumn.ParticipantId => ParticipantIdHeader,
+            GraduateSheetColumn.PhotoName => TranslationHelper.Default.PHOTO_NAME,
+            GraduateSheetColumn.Cpf => TranslationHelper.Default.ID,
+            GraduateSheetColumn.Name => Loc.Tr("Name"),
+            GraduateSheetColumn.Email => "Email",
+            GraduateSheetColumn.FreePhotos => TranslationHelper.Default.FREE_PHOTOS_FROM_THIS_CLASS_CODE,
+            GraduateSheetColumn.CanViewAll => TranslationHelper.Default.GRADUATE_CAN_VIEW_ALL_PHOTOS_FROM_THIS_CLASS_CODE,
+            GraduateSheetColumn.Blocked => TranslationHelper.Default.BLOCKED,
+            GraduateSheetColumn.BlockMode => TranslationHelper.Default.BLOCK_MODE,
+            _ => throw new InvalidOperationException("Coluna fora do layout: " + column)
         };
+        var headers = layout.Select(HeaderOf).ToArray();
         for (var c = 0; c < headers.Length; c++)
             ws.Cells[1, c + 1].Value = headers[c];
 
         void WriteRow(int r, long? id, string? shortPath, GraduateByCPF? g)
         {
             if (id != null)
-                ws.Cells[r, 1].Value = id.Value;
-            ws.Cells[r, 2].Value = string.IsNullOrWhiteSpace(shortPath) ? null : shortPath;   // vazia = fim da importação
-            ws.Cells[r, 3].Value = g?.CPF ?? "";
-            ws.Cells[r, 4].Value = g?.Name ?? "";
-            ws.Cells[r, 5].Value = g?.Email ?? "";
-            ws.Cells[r, 6].Value = g?.MaxPhotos?.ToString() ?? "";
-            ws.Cells[r, 7].Value = g?.MaxPhotosForTreatmentRequest?.ToString() ?? "";
-            ws.Cells[r, 8].Value = g?.FreePhotosFromThisClassCode?.ToString() ?? "";
-            ws.Cells[r, 9].Value = g?.GraduateCanViewAllPhotosFromThisClassCode?.ToString() ?? "";
-            ws.Cells[r, 10].Value = (g?.Blocked ?? false).ToString();
-            ws.Cells[r, 11].Value = string.IsNullOrWhiteSpace(g?.BlockType) ? GraduateByCPF.BlockTypes.WATERMARK : g!.BlockType;
+                ws.Cells[r, Col(GraduateSheetColumn.ParticipantId)].Value = id.Value;
+            ws.Cells[r, Col(GraduateSheetColumn.PhotoName)].Value = string.IsNullOrWhiteSpace(shortPath) ? null : shortPath;   // vazia = fim da importação
+            ws.Cells[r, Col(GraduateSheetColumn.Cpf)].Value = g?.CPF ?? "";
+            ws.Cells[r, Col(GraduateSheetColumn.Name)].Value = g?.Name ?? "";
+            ws.Cells[r, Col(GraduateSheetColumn.Email)].Value = g?.Email ?? "";
+            ws.Cells[r, Col(GraduateSheetColumn.FreePhotos)].Value = g?.FreePhotosFromThisClassCode?.ToString() ?? "";
+            ws.Cells[r, Col(GraduateSheetColumn.CanViewAll)].Value = g?.GraduateCanViewAllPhotosFromThisClassCode?.ToString() ?? "";
+            ws.Cells[r, Col(GraduateSheetColumn.Blocked)].Value = (g?.Blocked ?? false).ToString();
+            ws.Cells[r, Col(GraduateSheetColumn.BlockMode)].Value = string.IsNullOrWhiteSpace(g?.BlockType) ? GraduateByCPF.BlockTypes.WATERMARK : g!.BlockType;
         }
 
         var row = 2;
@@ -588,12 +590,13 @@ public partial class EditIdsViewModel : ObservableObject
         ws.Cells[1, 1, lastRow, 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
         ws.Cells[1, 1, lastRow, 1].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(230, 230, 230));
         ws.Cells[1, 1].AddComment("Preenchido pelo sistema: não altere. Linha sem Id = participante novo.", "Lesser");
-        ws.Cells[1, 3, lastRow, 3].Style.Numberformat.Format = "@";   // CPF como texto (mantém zeros à esquerda)
+        var cpfCol = Col(GraduateSheetColumn.Cpf);
+        ws.Cells[1, cpfCol, lastRow, cpfCol].Style.Numberformat.Format = "@";   // CPF como texto (mantém zeros à esquerda)
         ws.View.FreezePanes(2, 1);
-        ws.Column(1).Width = 16;
-        ws.Column(2).Width = 60;
+        ws.Column(Col(GraduateSheetColumn.ParticipantId)).Width = 16;
+        ws.Column(Col(GraduateSheetColumn.PhotoName)).Width = 60;
         for (var c = 3; c <= headers.Length; c++)
-            ws.Column(c).Width = c <= 5 ? 30 : 18;
+            ws.Column(c).Width = c <= Col(GraduateSheetColumn.Email) ? 30 : 18;
 
         await excel.SaveAsAsync(output);
         return null;

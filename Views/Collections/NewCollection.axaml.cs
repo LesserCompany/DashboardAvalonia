@@ -411,8 +411,7 @@ public partial class NewCollection : UserControl
                 ShortPath = shortPath,
                 Name = "",
                 Blocked = false,
-                BlockType = GraduateByCPF.BlockTypes.WATERMARK,
-                GraduateCanViewAllPhotosFromThisClassCode = vm.CbEnablePhotoSales == true ? true : null
+                BlockType = GraduateByCPF.BlockTypes.WATERMARK
             });
             added++;
         }

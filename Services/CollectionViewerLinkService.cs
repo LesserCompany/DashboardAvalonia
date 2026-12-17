@@ -11,7 +11,7 @@ namespace LesserDashboardClient.Services;
 /// </summary>
 public static class CollectionViewerLinkService
 {
-    public const string DefaultViewerBaseUrl = "https://visualizador.lesser.biz";
+    public const string DefaultViewerBaseUrl = LesserDashboardClient.Helpers.CollectionShareRules.DefaultViewerBaseUrl;
 
     public static string ResolveCompanyUsername(Company company)
     {

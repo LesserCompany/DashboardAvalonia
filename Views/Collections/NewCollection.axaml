@@ -258,9 +258,6 @@
                         <TextBlock FontSize="10"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    Text="{Tr 'Photo sales minimum price hint'}" />
-                        <CheckBox Margin="4,8,0,0"
-                                  IsChecked="{Binding CbGraduatesCanViewAllPhotosFromThisClassCode, FallbackValue=True}"
-                                  Content="{Tr 'Graduate can view all photos from this class'}" />
                       </StackPanel>
                     </StackPanel>
                   </Grid>  
@@ -271,6 +268,11 @@
                            IsEnabled="{Binding !CbUploadedPhotosAreAlreadySortedIsDisabled}"
                            Content="{Tr 'The photos are already separated'}" />
                   <CheckBox IsChecked="{Binding CbAllowCPFsToSeeAllPhotos, FallbackValue=False}" Content="{Tr 'Allow photos to be found by anyone'}" />
+                  <StackPanel Margin="10 2 0 0" IsVisible="{Binding CbAllowCPFsToSeeAllPhotos}">
+                    <CheckBox IsChecked="{Binding CbGraduatesCanViewAllPhotosFromThisClassCode, Converter={StaticResource RequiresPhotoApprovalConverter}, FallbackValue=False}"
+                              ToolTip.Tip="{Tr 'Graduate needs approval to view photos from this class tooltip'}"
+                              Content="{Tr 'Graduate needs approval to view photos from this class'}" />
+                  </StackPanel>
                   <StackPanel Margin="10 2 0 0" IsVisible="{Binding IsTotalPhotosForFreePerGraduateVisible}">
                     <TextBlock Text="{Tr 'TotalPhotosForFreePerGraduate'}"   />
                     <NumericUpDown Minimum="0"
@@ -341,16 +343,6 @@
                                 <DataGridTextColumn Header="{Tr 'CPF'}"  Binding="{Binding CPF, Mode=TwoWay}" FontSize="8" />
                                 <DataGridTextColumn Header="{Tr 'Name'}" Binding="{Binding Name, Mode=TwoWay}" FontSize="8" />
                                 <DataGridTextColumn Header="{Tr 'Email'}"  Binding="{Binding Email}" FontSize="8" />
-                              <DataGridTextColumn Header="{Tr 'Max photos'}"  Binding="{Binding MaxPhotos}" FontSize="8" />
-
-                              <DataGridTextColumn Binding="{Binding MaxPhotosForTreatmentRequest}">
-                                <DataGridTextColumn.Header>
-                                  <TextBlock Text="{Tr 'Max photos to enhancement'}"
-                                             TextWrapping="Wrap"
-                                             MaxWidth="100"
-                                             TextAlignment="Center"/>
-                                </DataGridTextColumn.Header>
-                              </DataGridTextColumn>
 
                               <DataGridTextColumn Binding="{Binding FreePhotosFromThisClassCode}"
                                                   IsVisible="{Binding DataContext.CbEnablePhotoSales, ElementName=root, FallbackValue=False}">
@@ -362,10 +354,11 @@
                                 </DataGridTextColumn.Header>
                               </DataGridTextColumn>
 
-                              <DataGridCheckBoxColumn Binding="{Binding GraduateCanViewAllPhotosFromThisClassCode, TargetNullValue=False}"
-                                                      IsVisible="{Binding DataContext.CbEnablePhotoSales, ElementName=root, FallbackValue=False}">
+                              <DataGridCheckBoxColumn Binding="{Binding GraduateCanViewAllPhotosFromThisClassCode, Converter={StaticResource RequiresPhotoApprovalConverter}}"
+                                                      IsVisible="{Binding DataContext.CbAllowCPFsToSeeAllPhotos, ElementName=root, FallbackValue=False}">
                                 <DataGridCheckBoxColumn.Header>
-                                  <TextBlock Text="{Tr 'Graduate can view all photos from this class'}"
+                                  <TextBlock Text="{Tr 'Only sees their own photos'}"
+                                             ToolTip.Tip="{Tr 'Only sees their own photos tooltip'}"
                                              TextWrapping="Wrap"
                                              MaxWidth="100"
                                              TextAlignment="Center"/>

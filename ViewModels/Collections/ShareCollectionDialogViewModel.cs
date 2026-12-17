@@ -37,7 +37,7 @@ public partial class ShareCollectionDialogViewModel : ObservableObject
         foreach (var (customDomain, displayHost) in CollectionViewerLinkService.EnumerateShareLinkBases(company))
         {
             var label = customDomain == null
-                ? Loc.Tr("Default viewer (visualizador.lesser.biz)", "Visualizador — visualizador.lesser.biz (padrão)")
+                ? Loc.Tr("Default viewer (visualizador.letspic.com.br)", "Visualizador — visualizador.letspic.com.br (padrão)")
                 : displayHost;
 
             BaseOptions.Add(new ShareLinkBaseOption

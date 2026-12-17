@@ -118,6 +118,9 @@ public partial class CollectionsViewModel : ViewModelBase
 
     /// <summary>Coleção selecionada com venda de fotos habilitada (exibe botão Compartilhar).</summary>
     public bool IsSelectedCollectionPhotoSalesEnabled => SelectedCollection?.EnablePhotosSales == true;
+    /// <summary>Botão de compartilhar (link e QR code): toda coleção com acesso ao visualizador.</summary>
+    public bool IsSelectedCollectionShareVisible =>
+        CollectionShareRules.HasViewerAccess(SelectedCollection?.EnablePhotosSales, SelectedCollection?.PhotosDistribution);
 
     private string? _companyShareUsername;
     private SharedClientSide.ServerInteraction.Users.Companies.Company? _cachedCompanyForShare;
@@ -179,6 +182,7 @@ public partial class CollectionsViewModel : ViewModelBase
                     OnPropertyChanged(nameof(IsDeleteCollectionButtonVisible));
                     OnPropertyChanged(nameof(IsDeleteCollectionButtonEnabled));
                     OnPropertyChanged(nameof(IsSelectedCollectionPhotoSalesEnabled));
+                    OnPropertyChanged(nameof(IsSelectedCollectionShareVisible));
                     OnPropertyChanged(nameof(IsReprocessButtonVisible));
                     NotifyDeletedCollectionViewState();
                 });
@@ -1159,37 +1163,8 @@ public partial class CollectionsViewModel : ViewModelBase
     {
         if (value == true && (TbPricePerPhotoForSellingOnline ?? 0) < MinPhotoSalesPriceReais)
             TbPricePerPhotoForSellingOnline = MinPhotoSalesPriceReais;
-        if (value != true)
-            CbGraduatesCanViewAllPhotosFromThisClassCode = null;
-        else if (CbGraduatesCanViewAllPhotosFromThisClassCode == null)
-            CbGraduatesCanViewAllPhotosFromThisClassCode = true;
-        SyncGraduatesCanViewAllPhotosFromPhotoSalesState();
     }
 
-    private bool? DefaultGraduateCanViewAllPhotosFromThisClassCodeForNewGraduate()
-        => CbEnablePhotoSales == true ? true : null;
-
-    private void SyncGraduatesCanViewAllPhotosFromPhotoSalesState()
-    {
-        if (GraduatesData == null)
-            return;
-
-        foreach (var g in GraduatesData)
-        {
-            if (g == null)
-                continue;
-
-            if (CbEnablePhotoSales == true)
-            {
-                if (g.GraduateCanViewAllPhotosFromThisClassCode == null)
-                    g.GraduateCanViewAllPhotosFromThisClassCode = true;
-            }
-            else
-            {
-                g.GraduateCanViewAllPhotosFromThisClassCode = null;
-            }
-        }
-    }
     [ObservableProperty] public bool? cbGraduatesCanViewAllPhotosFromThisClassCode;
     [ObservableProperty] public bool? cbPhotosCannotHaveWatermarks;
     /// <summary>Preço mínimo de venda (acima de zero). Valores válidos: 0 ou &gt;= 5.</summary>
@@ -1242,6 +1217,9 @@ public partial class CollectionsViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsTotalPhotosForFreePerGraduateVisible));
         if (value != true)
             CbPhotosCannotHaveWatermarks = false;
+        else
+            CbGraduatesCanViewAllPhotosFromThisClassCode =
+                PhotoApprovalRules.CollectionDefault(openToEveryone: true, CbGraduatesCanViewAllPhotosFromThisClassCode);
     }
     [ObservableProperty] public bool? cbUploadedPhotosAreAlreadySorted;
     [ObservableProperty] public string tbProfessionalTaskDescription;
@@ -3147,7 +3125,7 @@ public partial class CollectionsViewModel : ViewModelBase
         if (IsTreatmentOnlyCombo)
             return null;
 
-        var err = ImportGraduatesFromExcel(f, GraduatesData, TbRecFolder, CanAddCPFs, CPFsErrorMessage, CbEnablePhotoSales == true);
+        var err = ImportGraduatesFromExcel(f, GraduatesData, TbRecFolder, CanAddCPFs, CPFsErrorMessage, CbAllowCPFsToSeeAllPhotos == true);
         if (err == null)
             SortGraduatesDataAlphabetically();
         return err;
@@ -3159,7 +3137,7 @@ public partial class CollectionsViewModel : ViewModelBase
         string recFolder,
         bool canEditCpfs,
         string cpfsErrorMessage,
-        bool photoSalesEnabled = false,
+        bool openToEveryone = false,
         bool readParticipantId = false)
     {
         if (!canEditCpfs)
@@ -3285,14 +3263,20 @@ public partial class CollectionsViewModel : ViewModelBase
         if (colCpf == -1) colCpf = 2;
         if (colName == -1) colName = 3;
         if (colEmail == -1) colEmail = headerToCol.ContainsKey(NormalizeHeader("nome")) || headerToCol.ContainsKey(NormalizeHeader("name")) ? 4 : 3;
-        if (colMaxPhotos == -1) colMaxPhotos = colEmail + 1;
-        if (colMaxTreatment == -1) colMaxTreatment = colMaxPhotos + 1;
-        if (colFreePhotosFromClass == -1) colFreePhotosFromClass = colMaxTreatment + 1;
-        if (colGraduateCanViewAllPhotos == -1) colGraduateCanViewAllPhotos = colFreePhotosFromClass + 1;
-        if (colBlocked == -1) colBlocked = colGraduateCanViewAllPhotos + 1;
-        if (colBlockMode == -1) colBlockMode = colBlocked + 1;
 
+        // Aceita a planilha nova (sem "Max photos" nem tratamento) e as antigas (com as duas). A coluna de tratamento
+        // é só localizada para o fallback posicional das colunas seguintes: o limite de tratamento agora só se altera
+        // no Explorer web (o back ignora o campo vindo daqui), então o valor dela nunca é lido. "Max photos"
+        // ausente (colMaxPhotos == -1) deixa MaxPhotos nulo, sem inventar padrão.
         var hasHeader = LooksLikeHeaderRow();
+        var importCols = GraduateSpreadsheetLayout.ResolveImportColumns(
+            hasHeader, colEmail, colMaxPhotos, colMaxTreatment,
+            colFreePhotosFromClass, colGraduateCanViewAllPhotos, colBlocked, colBlockMode);
+        colMaxPhotos = importCols.MaxPhotos;
+        colFreePhotosFromClass = importCols.FreePhotos;
+        colGraduateCanViewAllPhotos = importCols.CanViewAll;
+        colBlocked = importCols.Blocked;
+        colBlockMode = importCols.BlockMode;
         var startRow = hasHeader ? 2 : 1;
 
         for (int i = startRow; i <= rowCount && i <= 1_000_000; i++)
@@ -3329,55 +3313,10 @@ public partial class CollectionsViewModel : ViewModelBase
             if (emailCell != null)
                 gradByCPF.Email = emailCell.ToString();
 
-            var maxPhotosCell = workSheet.Cells[i, colMaxPhotos].Value;
-            if (maxPhotosCell == null || string.IsNullOrWhiteSpace(maxPhotosCell.ToString()))
-            {
-                gradByCPF.MaxPhotos = null;
-            }
-            else
-            {
-                var raw = maxPhotosCell.ToString();
-                var onlyDigits = StringHelper.RemoveAllCharactersButNumbers(raw);
-                if (string.IsNullOrWhiteSpace(onlyDigits) || !int.TryParse(onlyDigits, out var parsed))
-                {
-                    var header = hasHeader ? workSheet.Cells[1, colMaxPhotos].Text : "(sem cabeçalho)";
-                    var colExcel = ExcelColumnName(colMaxPhotos);
-                    return $"Excel formatado de forma errada — importação interrompida.\n\n" +
-                           $"Linha: {i}\n" +
-                           $"Campo: {TranslationHelper.Default.MAX_PHOTOS}\n" +
-                           $"Coluna (Excel): {colExcel} (#{colMaxPhotos})\n" +
-                           $"Cabeçalho: \"{header}\"\n" +
-                           $"Valor encontrado: \"{raw}\"\n\n" +
-                           "Esperado: um número inteiro (ex.: 10) ou célula vazia.\n" +
-                           "Corrija o Excel e tente novamente.";
-                }
-                gradByCPF.MaxPhotos = parsed;
-            }
-
-            var maxPhotosForTreatmentCell = workSheet.Cells[i, colMaxTreatment].Value;
-            if (maxPhotosForTreatmentCell == null || string.IsNullOrWhiteSpace(maxPhotosForTreatmentCell.ToString()))
-            {
-                gradByCPF.MaxPhotosForTreatmentRequest = null;
-            }
-            else
-            {
-                var raw = maxPhotosForTreatmentCell.ToString();
-                var onlyDigits = StringHelper.RemoveAllCharactersButNumbers(raw);
-                if (string.IsNullOrWhiteSpace(onlyDigits) || !int.TryParse(onlyDigits, out var parsed))
-                {
-                    var header = hasHeader ? workSheet.Cells[1, colMaxTreatment].Text : "(sem cabeçalho)";
-                    var colExcel = ExcelColumnName(colMaxTreatment);
-                    return $"Excel formatado de forma errada — importação interrompida.\n\n" +
-                           $"Linha: {i}\n" +
-                           $"Campo: {TranslationHelper.Default.MAX_PHOTOS_FOR_TREATMENT}\n" +
-                           $"Coluna (Excel): {colExcel} (#{colMaxTreatment})\n" +
-                           $"Cabeçalho: \"{header}\"\n" +
-                           $"Valor encontrado: \"{raw}\"\n\n" +
-                           "Esperado: um número inteiro (ex.: 10) ou célula vazia.\n" +
-                           "Corrija o Excel e tente novamente.";
-                }
-                gradByCPF.MaxPhotosForTreatmentRequest = parsed;
-            }
+            // "Max photos" nunca é lido, mesmo que a planilha antiga tenha a coluna: o campo não é usado por nenhuma
+            // regra e saiu das telas. A coluna só é reconhecida (colMaxPhotos) para as colunas seguintes de planilhas
+            // antigas serem lidas na posição certa. MaxPhotos fica nulo e o back não altera o valor guardado.
+            gradByCPF.MaxPhotos = null;
 
             var freePhotosCell = workSheet.Cells[i, colFreePhotosFromClass].Value;
             if (freePhotosCell == null || string.IsNullOrWhiteSpace(freePhotosCell.ToString()))
@@ -3404,14 +3343,11 @@ public partial class CollectionsViewModel : ViewModelBase
             }
 
             gradByCPF.GraduateCanViewAllPhotosFromThisClassCode = null;
-            if (photoSalesEnabled)
+            if (openToEveryone)
             {
                 var graduateCanViewCellValue = workSheet.Cells[i, colGraduateCanViewAllPhotos].Value;
-                if (graduateCanViewCellValue == null || string.IsNullOrWhiteSpace(graduateCanViewCellValue.ToString()))
-                {
-                    gradByCPF.GraduateCanViewAllPhotosFromThisClassCode = true;
-                }
-                else
+                // Célula vazia: formando sem marca própria.
+                if (graduateCanViewCellValue != null && !string.IsNullOrWhiteSpace(graduateCanViewCellValue.ToString()))
                 {
                     var graduateCanViewCell = graduateCanViewCellValue.ToString()!.ToLower();
                     var trueValues = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -3533,7 +3469,7 @@ public partial class CollectionsViewModel : ViewModelBase
         string recFolder,
         bool canEditCpfs,
         string cpfsErrorMessage,
-        bool photoSalesEnabled = false)
+        bool openToEveryone = false)
     {
         if (!canEditCpfs)
         {
@@ -3552,40 +3488,53 @@ public partial class CollectionsViewModel : ViewModelBase
         excel.Workbook.Worksheets.Add("Worksheet");
         var excelWorksheet = excel.Workbook.Worksheets["Worksheet"];
 
+        // Modelo sem "Max photos" e sem tratamento (ver GraduateSpreadsheetLayout.ModelColumns).
+        var modelColumns = GraduateSpreadsheetLayout.ModelColumns;
+        string ModelHeader(GraduateSheetColumn column) => column switch
+        {
+            GraduateSheetColumn.PhotoName => TranslationHelper.Default.PHOTO_NAME,
+            GraduateSheetColumn.Cpf => TranslationHelper.Default.ID,
+            GraduateSheetColumn.Name => Loc.Tr("Name"),
+            GraduateSheetColumn.Email => "Email",
+            GraduateSheetColumn.FreePhotos => TranslationHelper.Default.FREE_PHOTOS_FROM_THIS_CLASS_CODE,
+            GraduateSheetColumn.CanViewAll => TranslationHelper.Default.GRADUATE_CAN_VIEW_ALL_PHOTOS_FROM_THIS_CLASS_CODE,
+            GraduateSheetColumn.Blocked => TranslationHelper.Default.BLOCKED,
+            GraduateSheetColumn.BlockMode => TranslationHelper.Default.BLOCK_MODE,
+            _ => throw new InvalidOperationException("Coluna fora do modelo: " + column)
+        };
+        string ModelValue(GraduateSheetColumn column, GraduateByCPF g) => column switch
+        {
+            GraduateSheetColumn.PhotoName => g.ShortPath,
+            GraduateSheetColumn.Cpf => g.CPF,
+            GraduateSheetColumn.Name => g.Name ?? "",
+            GraduateSheetColumn.Email => g.Email,
+            GraduateSheetColumn.FreePhotos => g.FreePhotosFromThisClassCode.ToString(),
+            GraduateSheetColumn.CanViewAll => g.GraduateCanViewAllPhotosFromThisClassCode.ToString(),
+            GraduateSheetColumn.Blocked => g.Blocked.ToString(),
+            GraduateSheetColumn.BlockMode => g.BlockType!.ToString(),
+            _ => throw new InvalidOperationException("Coluna fora do modelo: " + column)
+        };
+
         List<string[]> cellsData = new List<string[]>()
         {
-            new string[] { TranslationHelper.Default.PHOTO_NAME, TranslationHelper.Default.ID, Loc.Tr("Name"), "Email", TranslationHelper.Default.MAX_PHOTOS, TranslationHelper.Default.MAX_PHOTOS_FOR_TREATMENT, TranslationHelper.Default.FREE_PHOTOS_FROM_THIS_CLASS_CODE, TranslationHelper.Default.GRADUATE_CAN_VIEW_ALL_PHOTOS_FROM_THIS_CLASS_CODE, TranslationHelper.Default.BLOCKED, TranslationHelper.Default.BLOCK_MODE }
+            modelColumns.Select(ModelHeader).ToArray()
         };
         string headerRange = "A1:" + Char.ConvertFromUtf32(cellsData[0].Length + 64) + "1";
         excelWorksheet.Cells[headerRange].Style.Font.Bold = true;
-        excelWorksheet.Column(1).Width = 100;
-        excelWorksheet.Column(2).Width = 30;
-        excelWorksheet.Column(3).Width = 30;
-        excelWorksheet.Column(4).Width = 30;
-        excelWorksheet.Column(5).Width = 30;
-        excelWorksheet.Column(6).Width = 30;
-        excelWorksheet.Column(7).Width = 30;
-        excelWorksheet.Column(8).Width = 30;
-        excelWorksheet.Column(9).Width = 18;
-        excelWorksheet.Column(10).Width = 18;
+        // Foto larga; CPF, nome e email 30; demais colunas 18 (bloqueio já usava 18).
+        for (var c = 1; c <= modelColumns.Count; c++)
+        {
+            var column = modelColumns[c - 1];
+            excelWorksheet.Column(c).Width = column == GraduateSheetColumn.PhotoName ? 100
+                : column is GraduateSheetColumn.Cpf or GraduateSheetColumn.Name or GraduateSheetColumn.Email ? 30
+                : 18;
+        }
 
         foreach (var g in graduates)
         {
             if (g.BlockType == null)
                 g.BlockType = "WATERMARK";
-            cellsData.Add(new string[]
-            {
-                g.ShortPath,
-                g.CPF,
-                g.Name ?? "",
-                g.Email,
-                g.MaxPhotos.ToString(),
-                g.MaxPhotosForTreatmentRequest.ToString(),
-                g.FreePhotosFromThisClassCode.ToString(),
-                g.GraduateCanViewAllPhotosFromThisClassCode.ToString(),
-                g.Blocked.ToString(),
-                g.BlockType.ToString()
-            });
+            cellsData.Add(modelColumns.Select(column => ModelValue(column, g)).ToArray());
         }
         excelWorksheet.Cells[1, 1].LoadFromArrays(cellsData);
 
@@ -3603,7 +3552,7 @@ public partial class CollectionsViewModel : ViewModelBase
         }
         excel.SaveAs(excelFile);
 
-        var importError1 = ImportGraduatesFromExcel(excelFile, graduates, recFolder, canEditCpfs, cpfsErrorMessage, photoSalesEnabled);
+        var importError1 = ImportGraduatesFromExcel(excelFile, graduates, recFolder, canEditCpfs, cpfsErrorMessage, openToEveryone);
         if (importError1 != null)
         {
             GlobalAppStateViewModel.Instance.ShowDialogOk(importError1, "Erro");
@@ -3620,7 +3569,7 @@ public partial class CollectionsViewModel : ViewModelBase
 
         await Task.Run(() => WaitForProcess(p));
 
-        var importError2 = ImportGraduatesFromExcel(excelFile, graduates, recFolder, canEditCpfs, cpfsErrorMessage, photoSalesEnabled);
+        var importError2 = ImportGraduatesFromExcel(excelFile, graduates, recFolder, canEditCpfs, cpfsErrorMessage, openToEveryone);
         if (importError2 != null)
             GlobalAppStateViewModel.Instance.ShowDialogOk(importError2, "Erro");
     }
@@ -3835,7 +3784,7 @@ public partial class CollectionsViewModel : ViewModelBase
         CbHDBackup = options.BackupHd;
         CbEnableAutoExclusion = true;
         CbEnablePhotoSales = options.EnablePhotoSales;
-        CbGraduatesCanViewAllPhotosFromThisClassCode = options.EnablePhotoSales ? true : null;
+        CbGraduatesCanViewAllPhotosFromThisClassCode = PhotoApprovalRules.CollectionDefault(options.AllowCPFsToSeeAllPhotos, current: null);
         CbPhotosCannotHaveWatermarks = false;
         TbPricePerPhotoForSellingOnline = options.EnablePhotoSales ? MinPhotoSalesPriceReais : 0;
         TbTotalPhotosForFreePerGraduate = 0;
@@ -4027,12 +3976,13 @@ public partial class CollectionsViewModel : ViewModelBase
             CbUploadedPhotosAreAlreadySorted = SelectedCollection.UploadPhotosAreAlreadySorted;
             // Desabilitar a opção de "já estão separados" durante reupload/visualização
             CbUploadedPhotosAreAlreadySortedIsDisabled = true;
+            // A marca vai antes e depois: liberar as fotos completa os formandos sem marca com a opção desta coleção
+            // (não com a da coleção aberta antes) e poria um padrão onde a coleção nunca escolheu.
+            CbGraduatesCanViewAllPhotosFromThisClassCode = SelectedCollection.GraduatesCanViewAllPhotosFromThisClassCode;
             CbAllowCPFsToSeeAllPhotos = SelectedCollection.AllowCPFsToSeeAllPhotos;
+            CbGraduatesCanViewAllPhotosFromThisClassCode = SelectedCollection.GraduatesCanViewAllPhotosFromThisClassCode;
             CbEnableAutoExclusion = SelectedCollection.EnableFaceRelevanceDetection;
             CbEnablePhotoSales = SelectedCollection.EnablePhotosSales ?? false;
-            CbGraduatesCanViewAllPhotosFromThisClassCode = SelectedCollection.EnablePhotosSales == true
-                ? SelectedCollection.GraduatesCanViewAllPhotosFromThisClassCode
-                : null;
             CbPhotosCannotHaveWatermarks = SelectedCollection.PhotosCannotHaveWatermarks ?? false;
             TbPricePerPhotoForSellingOnline = ConvertCentsToDecimal(SelectedCollection.PricePerPhotoForSellingOnlineInCents);
             TbTotalPhotosForFreePerGraduate = SelectedCollection.TotalPhotosForFreePerGraduate ?? 0;
@@ -4595,10 +4545,8 @@ public partial class CollectionsViewModel : ViewModelBase
         {
             g.ClassCode = pt.classCode;
             g.Company = pt.companyUsername;
-            if (pt.EnablePhotosSales != true)
-                g.GraduateCanViewAllPhotosFromThisClassCode = null;
-            else
-                g.GraduateCanViewAllPhotosFromThisClassCode = g.GraduateCanViewAllPhotosFromThisClassCode ?? false;
+            g.GraduateCanViewAllPhotosFromThisClassCode = PhotoApprovalRules.GraduateToSave(
+                pt.AllowCPFsToSeeAllPhotos == true, g.GraduateCanViewAllPhotosFromThisClassCode);
         }
         if (graduatesDataToUpload.Count > 0)
             await GlobalAppStateViewModel.lfc.RegisterGraduatesCPFsAndEmails(graduatesDataToUpload);
@@ -4767,7 +4715,10 @@ public partial class CollectionsViewModel : ViewModelBase
                 PhotosCannotHaveWatermarks = CbPhotosCannotHaveWatermarks,
                 PricePerPhotoForSellingOnlineInCents = ConvertDecimalToCents(TbPricePerPhotoForSellingOnline),
                 TotalPhotosForFreePerGraduate = (int)(TbTotalPhotosForFreePerGraduate ?? 0.0),
-                GraduatesCanViewAllPhotosFromThisClassCode = CbEnablePhotoSales == true ? (CbGraduatesCanViewAllPhotosFromThisClassCode ?? false) : null,
+                GraduatesCanViewAllPhotosFromThisClassCode = PhotoApprovalRules.CollectionToSave(
+                    CbAllowCPFsToSeeAllPhotos == true,
+                    CbGraduatesCanViewAllPhotosFromThisClassCode,
+                    stored: saveOnly || IsReupload ? SelectedCollection?.GraduatesCanViewAllPhotosFromThisClassCode : null),
                 OCR = CbOcr,
                 AllowDeletedProductionToBeFoundAnyone = CbAllowDeletedProductionToBeFoundAnyone,
                 ShowPhotosWithFacialEnhancementByDefault = CbEnableAutoTreatment == true ? (CbShowPhotosWithFacialEnhancementByDefault ?? false) : null,
@@ -4972,10 +4923,8 @@ public partial class CollectionsViewModel : ViewModelBase
                 {
                     g.ClassCode = pt.classCode;
                     g.Company = pt.companyUsername;
-                    if (pt.EnablePhotosSales != true)
-                        g.GraduateCanViewAllPhotosFromThisClassCode = null;
-                    else
-                        g.GraduateCanViewAllPhotosFromThisClassCode = g.GraduateCanViewAllPhotosFromThisClassCode ?? false;
+                    g.GraduateCanViewAllPhotosFromThisClassCode = PhotoApprovalRules.GraduateToSave(
+                        pt.AllowCPFsToSeeAllPhotos == true, g.GraduateCanViewAllPhotosFromThisClassCode);
                 }
                 if (graduatesDataToUpload.Count > 0)
                     await GlobalAppStateViewModel.lfc.RegisterGraduatesCPFsAndEmails(graduatesDataToUpload);
@@ -5403,7 +5352,6 @@ public partial class CollectionsViewModel : ViewModelBase
             {
                 ShortPath = shortPath,
                 Name = "",
-                GraduateCanViewAllPhotosFromThisClassCode = DefaultGraduateCanViewAllPhotosFromThisClassCodeForNewGraduate()
             });
 
         }
@@ -5428,7 +5376,7 @@ public partial class CollectionsViewModel : ViewModelBase
         try
         {
             ComponentNewCollectionIsEnabled = false;
-            await GenerateAndOpenExcelForGraduatesAsync(GraduatesData, TbRecFolder, CanAddCPFs, CPFsErrorMessage, CbEnablePhotoSales == true);
+            await GenerateAndOpenExcelForGraduatesAsync(GraduatesData, TbRecFolder, CanAddCPFs, CPFsErrorMessage, CbAllowCPFsToSeeAllPhotos == true);
             SortGraduatesDataAlphabetically();
         }
         catch (Exception e)
@@ -5650,7 +5598,7 @@ public partial class CollectionsViewModel : ViewModelBase
     private async Task OpenShareCollectionDialogAsync(ProfessionalTask? professionalTask)
     {
         var collection = professionalTask ?? SelectedCollection;
-        if (collection?.EnablePhotosSales != true || string.IsNullOrWhiteSpace(collection.classCode))
+        if (collection == null || !CollectionShareRules.CanShare(collection.EnablePhotosSales, collection.PhotosDistribution, collection.classCode))
             return;
 
         if (string.IsNullOrWhiteSpace(_companyShareUsername))
