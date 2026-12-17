@@ -54,4 +54,22 @@ public class CollectionInviteRulesTests
         Assert.That(CollectionInviteRules.ErrorKey("SERVICE_UNAUTHORIZED"), Is.EqualTo("Invite error UNAVAILABLE"));
         Assert.That(CollectionInviteRules.ErrorKey("PARTICIPANT_REGISTRATION_FAILED"), Is.Null, "usa a mensagem do servidor");
     }
+
+    [Test]
+    public void Emails_dos_cadastrados_sem_repetir()
+    {
+        var emails = CollectionInviteRules.DistinctValidEmails(new[] { " a@x.com ", null, "", "A@X.com", "invalido", "b@x.com" });
+        Assert.That(emails, Is.EqualTo(new[] { "a@x.com", "b@x.com" }));
+    }
+
+    [Test]
+    public void Filtro_dos_cadastrados()
+    {
+        Assert.That(CollectionInviteRules.MatchesFilter("", null, null, null), Is.True);
+        Assert.That(CollectionInviteRules.MatchesFilter("maria", "Maria Silva", "12345678900", null), Is.True);
+        Assert.That(CollectionInviteRules.MatchesFilter("GMAIL", null, null, "x@gmail.com"), Is.True);
+        Assert.That(CollectionInviteRules.MatchesFilter("123.456", "Maria", "12345678900", null), Is.True);
+        Assert.That(CollectionInviteRules.MatchesFilter("999", "Maria", "12345678900", null), Is.False);
+        Assert.That(CollectionInviteRules.MatchesFilter("joão", "Maria", "12345678900", "m@x.com"), Is.False);
+    }
 }

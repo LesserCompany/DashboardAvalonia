@@ -1742,7 +1742,7 @@
     "pt-BR": "Avulso"
   },
   "Participant invite": {
-    "pt-BR": "Participante"
+    "pt-BR": "Novo participante"
   },
   "Paste the emails watermark": {
     "pt-BR": "Cole os e-mails separados por vírgula, ponto e vírgula ou um por linha (dá para colar uma coluna do Excel)"
@@ -1836,5 +1836,32 @@
   },
   "Invite error unknown": {
     "pt-BR": "Não foi possível enviar."
+  },
+  "Registered participants": {
+    "pt-BR": "Cadastrados"
+  },
+  "Registered participants description": {
+    "pt-BR": "Participantes já cadastrados nesta coleção. Marque quem deve receber o link por e-mail; quem não tem e-mail cadastrado aparece desabilitado."
+  },
+  "Loading participants…": {
+    "pt-BR": "Carregando participantes…"
+  },
+  "This collection has no registered participants yet.": {
+    "pt-BR": "Esta coleção ainda não tem participantes cadastrados."
+  },
+  "Search by name, CPF or email": {
+    "pt-BR": "Buscar por nome, CPF ou e-mail"
+  },
+  "Reload": {
+    "pt-BR": "Recarregar"
+  },
+  "{0} participants · {1} with email": {
+    "pt-BR": "{0} participantes · {1} com e-mail"
+  },
+  "no email registered": {
+    "pt-BR": "sem e-mail cadastrado"
+  },
+  "Could not load the participants.": {
+    "pt-BR": "Não foi possível carregar os participantes."
   }
 }

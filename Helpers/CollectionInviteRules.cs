@@ -47,6 +47,41 @@ public static class CollectionInviteRules
         return new ParsedEmails(valid, invalid, duplicates);
     }
 
+    /// <summary>
+    /// E-mails válidos e sem repetição (sem diferenciar maiúsculas), na ordem do primeiro aparecimento:
+    /// os participantes já cadastrados podem compartilhar o mesmo e-mail.
+    /// </summary>
+    public static List<string> DistinctValidEmails(IEnumerable<string?> emails)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var result = new List<string>();
+        foreach (var raw in emails)
+        {
+            var email = raw?.Trim();
+            if (IsValidEmail(email) && seen.Add(email!))
+                result.Add(email!);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Filtro da lista de participantes cadastrados: o texto aparece em algum campo (sem diferenciar
+    /// maiúsculas) ou, só com os dígitos, no CPF ("123.456" acha "12345678900").
+    /// </summary>
+    public static bool MatchesFilter(string? filter, string? name, string? cpf, string? email)
+    {
+        var f = filter?.Trim();
+        if (string.IsNullOrEmpty(f))
+            return true;
+        foreach (var field in new[] { name, cpf, email })
+            if (!string.IsNullOrEmpty(field) && field.Contains(f, StringComparison.OrdinalIgnoreCase))
+                return true;
+        var digits = new string(f.Where(char.IsDigit).ToArray());
+        if (digits.Length == 0 || string.IsNullOrEmpty(cpf))
+            return false;
+        return new string(cpf.Where(char.IsDigit).ToArray()).Contains(digits, StringComparison.Ordinal);
+    }
+
     public static bool IsValidEmail(string? email) => !string.IsNullOrWhiteSpace(email) && EmailRegex.IsMatch(email.Trim());
 
     public static IEnumerable<IReadOnlyList<T>> Batches<T>(IReadOnlyList<T> items, int size = BatchSize)
