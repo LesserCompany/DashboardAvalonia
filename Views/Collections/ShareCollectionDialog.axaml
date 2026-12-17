@@ -15,8 +15,8 @@
         CanResize="False">
 
   <Grid Margin="24" RowDefinitions="*,Auto">
-   <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
-   <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+   <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+   <Grid RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,0,18,0">
     <StackPanel Grid.Row="0" Spacing="6">
       <TextBlock Text="{Tr 'Share collection'}" FontSize="22" FontWeight="Bold"/>
       <TextBlock Text="{Tr 'Share collection dialog description'}"
@@ -171,7 +171,7 @@
             <ItemsControl.Template>
               <ControlTemplate>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                  <ItemsPresenter/>
+                  <ItemsPresenter Margin="0,0,14,0"/>
                 </ScrollViewer>
               </ControlTemplate>
             </ItemsControl.Template>
