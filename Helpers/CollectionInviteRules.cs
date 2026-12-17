@@ -105,6 +105,16 @@ public static class CollectionInviteRules
         _ => "Invite status unknown"
     };
 
+    /// <summary>Texto da situação no histórico: o descadastro vale mais que o status do último envio.</summary>
+    public static string HistoryStatusKey(string? status, DateTimeOffset? unsubscribedAt) =>
+        unsubscribedAt.HasValue ? "Invite history unsubscribed" : StatusKey(status);
+
+    /// <summary>
+    /// A lista de envios some da tela (em vez de mostrar erro) enquanto a rota não existe no ss-visualizer
+    /// ou o nosso serviço não está liberado lá.
+    /// </summary>
+    public static bool HidesHistory(string? errorCode) => errorCode is "COLLECTION_INVITES_UNAVAILABLE" or "SERVICE_UNAUTHORIZED";
+
     public static bool IsSuccess(string? status) => status is "SENT" or "REGISTERED";
 
     /// <summary>Chave de tradução do erro do pedido inteiro; null = usar a mensagem do servidor.</summary>

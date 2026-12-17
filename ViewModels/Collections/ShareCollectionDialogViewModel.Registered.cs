@@ -23,6 +23,13 @@ public sealed partial class RegisteredParticipantRow : ObservableObject
     public string Details => HasEmail ? $"{Cpf} · {Email}" : $"{Cpf} · {Loc.Tr("no email registered")}";
 
     [ObservableProperty] private bool isSelected;
+
+    /// <summary>"Já enviado em ..." quando o e-mail está na lista de envios da coleção.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSentInfo))]
+    private string sentInfo = string.Empty;
+
+    public bool HasSentInfo => !string.IsNullOrEmpty(SentInfo);
 }
 
 // Aba "Já cadastrado" (a primeira, carregada ao abrir a janela): participantes que já estão na coleção (GetGraduatesByCPFByClassCode, a mesma rota da
@@ -129,6 +136,7 @@ public partial class ShareCollectionDialogViewModel
         finally
         {
             IsLoadingRegistered = false;
+            ApplyHistoryToRegistered();
             ApplyRegisteredFilter();
             NotifyRegisteredSelection();
             OnPropertyChanged(nameof(HasRegisteredList));

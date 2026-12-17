@@ -64,6 +64,7 @@ public partial class ShareCollectionDialogViewModel : ObservableObject
 
         // A aba "Já cadastrado" é a primeira do envio por e-mail: a lista já carrega ao abrir.
         _ = LoadRegisteredAsync();
+        _ = LoadHistoryAsync();
     }
 
     partial void OnSelectedBaseOptionChanged(ShareLinkBaseOption? value)

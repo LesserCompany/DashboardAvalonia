@@ -181,6 +181,9 @@ public partial class ShareCollectionDialogViewModel
             EmailProgressText = string.Empty;
             EmailResultsSummary = EmailResults.Count == 0 ? string.Empty
                 : string.Format(Loc.Tr("{0} sent · {1} not sent"), sent, notSent);
+            // Atualiza "Já enviados" (e o aviso na aba "Já cadastrado") com o que acabou de sair.
+            if (EmailResults.Count > 0)
+                _ = LoadHistoryAsync();
         }
     }
 

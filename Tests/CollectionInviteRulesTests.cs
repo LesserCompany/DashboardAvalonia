@@ -1,5 +1,6 @@
 ﻿using LesserDashboardClient.Helpers;
 using NUnit.Framework;
+using System;
 using System.Linq;
 
 namespace LesserDashboardClient.Tests;
@@ -71,5 +72,16 @@ public class CollectionInviteRulesTests
         Assert.That(CollectionInviteRules.MatchesFilter("123.456", "Maria", "12345678900", null), Is.True);
         Assert.That(CollectionInviteRules.MatchesFilter("999", "Maria", "12345678900", null), Is.False);
         Assert.That(CollectionInviteRules.MatchesFilter("joão", "Maria", "12345678900", "m@x.com"), Is.False);
+    }
+
+    [Test]
+    public void Historico_status_e_quando_esconder()
+    {
+        Assert.That(CollectionInviteRules.HistoryStatusKey("SENT", null), Is.EqualTo("Invite status SENT"));
+        Assert.That(CollectionInviteRules.HistoryStatusKey("SENT", DateTimeOffset.UtcNow), Is.EqualTo("Invite history unsubscribed"));
+        Assert.That(CollectionInviteRules.HidesHistory("COLLECTION_INVITES_UNAVAILABLE"), Is.True);
+        Assert.That(CollectionInviteRules.HidesHistory("SERVICE_UNAUTHORIZED"), Is.True);
+        Assert.That(CollectionInviteRules.HidesHistory("COLLECTION_NOT_FOUND"), Is.False);
+        Assert.That(CollectionInviteRules.HidesHistory(null), Is.False);
     }
 }

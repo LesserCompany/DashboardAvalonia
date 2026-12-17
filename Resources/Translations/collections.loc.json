@@ -1866,5 +1866,38 @@
   },
   "Send to participant:": {
     "pt-BR": "Enviar para participante:"
+  },
+  "Already sent ({0})": {
+    "pt-BR": "Já enviados ({0})"
+  },
+  "Already sent": {
+    "pt-BR": "Já enviado"
+  },
+  "Already sent on {0}": {
+    "pt-BR": "Já enviado em {0}"
+  },
+  "Could not load the sent emails.": {
+    "pt-BR": "Não foi possível carregar os e-mails enviados."
+  },
+  "No email has been sent for this collection yet.": {
+    "pt-BR": "Nenhum e-mail foi enviado para esta coleção ainda."
+  },
+  "Showing the {0} most recent of {1}.": {
+    "pt-BR": "Mostrando os {0} mais recentes de {1}."
+  },
+  "1 send": {
+    "pt-BR": "1 envio"
+  },
+  "{0} sends": {
+    "pt-BR": "{0} envios"
+  },
+  "last on {0}": {
+    "pt-BR": "último em {0}"
+  },
+  "by {0}": {
+    "pt-BR": "por {0}"
+  },
+  "Invite history unsubscribed": {
+    "pt-BR": "Descadastrado: pediu para não receber mais e-mails desta empresa"
   }
 }
