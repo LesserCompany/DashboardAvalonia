@@ -1572,5 +1572,149 @@
   "Manage batches": {
     "en-US": "Manage batches",
     "pt-BR": "Gerenciar lotes"
+  },
+  "Professional treatment, only on the photos you choose": {
+    "en-US": "Professional treatment, only on the photos you choose",
+    "pt-BR": "Tratamento profissional só nas fotos que você escolher"
+  },
+  "Automatic color correction and facial enhancement on the photos of the participants or folders you pick. Ready-to-deliver photos without editing by hand, and you only pay for what you request.": {
+    "en-US": "Automatic color correction and facial enhancement on the photos of the participants or folders you pick. Ready-to-deliver photos without editing by hand, and you only pay for what you request.",
+    "pt-BR": "Correção de cor e realce facial automáticos nas fotos dos formandos ou pastas que você escolher. Fotos prontas para entregar sem edição manual, e você paga só pelo que pedir."
+  },
+  "Color and light corrected": {
+    "en-US": "Color and light corrected",
+    "pt-BR": "Cor e luz corrigidas"
+  },
+  "Natural facial enhancement": {
+    "en-US": "Natural facial enhancement",
+    "pt-BR": "Realce facial natural"
+  },
+  "No manual editing": {
+    "en-US": "No manual editing",
+    "pt-BR": "Sem edição manual"
+  },
+  "You never pay twice for the same photo": {
+    "en-US": "You never pay twice for the same photo",
+    "pt-BR": "Você nunca paga duas vezes pela mesma foto"
+  },
+  "per photo": {
+    "en-US": "per photo",
+    "pt-BR": "por foto"
+  },
+  "charged on the monthly invoice": {
+    "en-US": "charged on the monthly invoice",
+    "pt-BR": "cobrado na fatura do mês"
+  },
+  "Collection progress": {
+    "en-US": "Collection progress",
+    "pt-BR": "Andamento da coleção"
+  },
+  "Choose the photos": {
+    "en-US": "Choose the photos",
+    "pt-BR": "Escolha as fotos"
+  },
+  "Can be treated": {
+    "en-US": "Can be treated",
+    "pt-BR": "Podem ser tratadas"
+  },
+  "You can mix participants and folders. Photos that were already treated or are already in a request are left out automatically.": {
+    "en-US": "You can mix participants and folders. Photos that were already treated or are already in a request are left out automatically.",
+    "pt-BR": "Você pode combinar formandos e pastas. Fotos já tratadas ou que já estão em um pedido ficam de fora automaticamente."
+  },
+  "Review and confirm": {
+    "en-US": "Review and confirm",
+    "pt-BR": "Confira e confirme"
+  },
+  "Select participants or folders above to see how many photos will be treated and the exact amount.": {
+    "en-US": "Select participants or folders above to see how many photos will be treated and the exact amount.",
+    "pt-BR": "Selecione formandos ou pastas acima para ver quantas fotos serão tratadas e o valor exato."
+  },
+  "Photos to treat": {
+    "en-US": "Photos to treat",
+    "pt-BR": "Fotos a tratar"
+  },
+  "See the details per participant / folder": {
+    "en-US": "See the details per participant / folder",
+    "pt-BR": "Ver detalhes por formando / pasta"
+  },
+  "Nothing is charged now: the amount goes on the invoice of the month.": {
+    "en-US": "Nothing is charged now: the amount goes on the invoice of the month.",
+    "pt-BR": "Nada é cobrado agora: o valor entra na fatura do mês."
+  },
+  "The photos start being treated right away and you follow the progress on this screen.": {
+    "en-US": "The photos start being treated right away and you follow the progress on this screen.",
+    "pt-BR": "As fotos começam a ser tratadas na hora e você acompanha o andamento nesta tela."
+  },
+  "Once confirmed, the request cannot be cancelled.": {
+    "en-US": "Once confirmed, the request cannot be cancelled.",
+    "pt-BR": "Depois de confirmado, o pedido não pode ser cancelado."
+  },
+  "Your requests": {
+    "en-US": "Your requests",
+    "pt-BR": "Seus pedidos"
+  },
+  "Color correction and facial enhancement only on the photos you choose. You only pay for what you request.": {
+    "en-US": "Color correction and facial enhancement only on the photos you choose. You only pay for what you request.",
+    "pt-BR": "Correção de cor e realce facial só nas fotos que você escolher. Você paga só pelo que pedir."
+  },
+  "Choose photos to treat": {
+    "en-US": "Choose photos to treat",
+    "pt-BR": "Escolher fotos para tratar"
+  },
+  "Follow up and request more": {
+    "en-US": "Follow up and request more",
+    "pt-BR": "Acompanhar e pedir mais"
+  },
+  "Can still be treated:": {
+    "en-US": "Can still be treated:",
+    "pt-BR": "Ainda podem ser tratadas:"
+  },
+  "{0} photo(s) of this collection can still be treated": {
+    "en-US": "{0} photo(s) of this collection can still be treated",
+    "pt-BR": "{0} foto(s) desta coleção ainda podem ser tratadas"
+  },
+  "{0} of {1} photos treated": {
+    "en-US": "{0} of {1} photos treated",
+    "pt-BR": "{0} de {1} fotos tratadas"
+  },
+  "{0} photo(s) already treated or already requested are left out and are not charged again.": {
+    "en-US": "{0} photo(s) already treated or already requested are left out and are not charged again.",
+    "pt-BR": "{0} foto(s) já tratadas ou já pedidas ficam de fora e não são cobradas de novo."
+  },
+  "Treat {0} photo(s) · {1}": {
+    "en-US": "Treat {0} photo(s) · {1}",
+    "pt-BR": "Tratar {0} foto(s) · {1}"
+  },
+  "{0} participant(s) and {1} folder(s) selected": {
+    "en-US": "{0} participant(s) and {1} folder(s) selected",
+    "pt-BR": "{0} formando(s) e {1} pasta(s) selecionados"
+  },
+  "Treat {0} photo(s) for {1}?\n\nThe amount goes on the invoice of the month. The photos start being treated right away and the request cannot be cancelled.": {
+    "en-US": "Treat {0} photo(s) for {1}?\n\nThe amount goes on the invoice of the month. The photos start being treated right away and the request cannot be cancelled.",
+    "pt-BR": "Tratar {0} foto(s) por {1}?\n\nO valor entra na fatura do mês. As fotos começam a ser tratadas na hora e o pedido não pode ser cancelado."
+  },
+  "Done! {0} photo(s) are being treated. Follow the progress on this screen.": {
+    "en-US": "Done! {0} photo(s) are being treated. Follow the progress on this screen.",
+    "pt-BR": "Pronto! {0} foto(s) estão sendo tratadas. Acompanhe o andamento nesta tela."
+  },
+  "Being treated": {
+    "en-US": "Being treated",
+    "pt-BR": "Tratando"
+  },
+  "Done": {
+    "en-US": "Done",
+    "pt-BR": "Concluído"
+  },
+  "Not queued": {
+    "en-US": "Not queued",
+    "pt-BR": "Não foi para a fila"
+  },
+  "{0} photo(s) · {1}": {
+    "en-US": "{0} photo(s) · {1}",
+    "pt-BR": "{0} foto(s) · {1}"
+  },
+  "{0} left out (already treated or requested)": {
+    "en-US": "{0} left out (already treated or requested)",
+    "pt-BR": "{0} ficaram de fora (já tratadas ou já pedidas)"
   }
 }

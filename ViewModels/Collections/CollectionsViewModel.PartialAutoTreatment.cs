@@ -1,4 +1,5 @@
-﻿using Avalonia.Threading;
+﻿using Avalonia.Media;
+using Avalonia.Threading;
 using CodingSeb.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -52,6 +53,14 @@ public partial class CollectionsViewModel
     public string? PartialNotEligibleReason => PartialOverview?.IsEligible == false ? PartialOverview.NotEligibleReason : null;
     public string PartialPercentText => PartialTotal == 0 ? "0%" : (100.0 * PartialTreated / PartialTotal).ToString("0", CultureInfo.InvariantCulture) + "%";
 
+    // Redesign 2026-12-17: coleção ainda sem pedido apresenta o recurso (benefícios + preço) em vez do progresso.
+    public bool PartialShowIntroduction => PartialHasOverview && PartialAutoTreatmentPresentation.ShowIntroduction(PartialTreated, PartialRequested);
+    public bool PartialShowProgress => PartialHasOverview && !PartialShowIntroduction;
+    public bool PartialHasUnitPrice => PartialOverview?.UnitPricePerPhotoCents > 0;
+    public string PartialUnitPriceText => FormatCurrency((PartialOverview?.UnitPricePerPhotoCents ?? 0) / 100);
+    public string PartialAvailableText => string.Format(Loc.Tr("{0} photo(s) of this collection can still be treated"), PartialAvailable.ToString("N0", PtBr));
+    public string PartialTreatedOfTotalText => string.Format(Loc.Tr("{0} of {1} photos treated"), PartialTreated.ToString("N0", PtBr), PartialTotal.ToString("N0", PtBr));
+
     partial void OnPartialOverviewChanged(PartialAutoTreatmentOverviewDTO? value)
     {
         foreach (var name in new[]
@@ -60,6 +69,8 @@ public partial class CollectionsViewModel
             nameof(PartialAvailable), nameof(PartialTreatedPlusPending), nameof(PartialBarMaximum),
             nameof(PartialHasBatches), nameof(PartialIsEligible), nameof(PartialNotEligibleReason), nameof(PartialPercentText),
             nameof(PartialOverviewLoadingFirstTime), nameof(PartialHasOverview),
+            nameof(PartialShowIntroduction), nameof(PartialShowProgress), nameof(PartialHasUnitPrice), nameof(PartialUnitPriceText),
+            nameof(PartialAvailableText), nameof(PartialTreatedOfTotalText), nameof(PartialShowSelectionHint),
         })
             OnPropertyChanged(name);
         RebuildPartialFolders();
@@ -209,6 +220,22 @@ public partial class CollectionsViewModel
     public string PartialSimulationBillableText => (PartialSimulation?.BillablePhotoCount ?? 0).ToString("N0", PtBr);
     public string PartialSimulationValueText => FormatCurrency((PartialSimulation?.TotalValueCents ?? 0) / 100);
     public bool PartialSimulationFreeTrial => PartialSimulation?.RequestedDuringFreeTrial == true;
+    // Fotos da seleção que ficam fora do lote e não são cobradas: reforça que o cliente não paga duas vezes.
+    public int PartialSimulationNotChargedCount => PartialAutoTreatmentPresentation.PhotosNotCharged(
+        PartialSimulation?.AlreadyTreatedPhotoCount ?? 0, PartialSimulation?.AlreadyRequestedPhotoCount ?? 0);
+    public bool PartialSimulationHasNotCharged => PartialHasSimulation && PartialSimulationNotChargedCount > 0;
+    public string PartialSimulationNotChargedText => string.Format(
+        Loc.Tr("{0} photo(s) already treated or already requested are left out and are not charged again."),
+        PartialSimulationNotChargedCount.ToString("N0", PtBr));
+    // Botão principal diz exatamente o que vai acontecer: quantas fotos e quanto.
+    public string PartialRequestButtonText => PartialHasSimulation && PartialSimulation!.BillablePhotoCount > 0
+        ? string.Format(Loc.Tr("Treat {0} photo(s) · {1}"), PartialSimulation.BillablePhotoCount.ToString("N0", PtBr), PartialSimulationValueText)
+        : Loc.Tr("Request treatment");
+    // Nada escolhido ainda: o passo 2 mostra uma dica no lugar do resumo.
+    public bool PartialShowSelectionHint => PartialIsEligible && !PartialHasSelection;
+    public string PartialSelectionCountText => string.Format(Loc.Tr("{0} participant(s) and {1} folder(s) selected"),
+        PartialSelectedParticipantsCount.ToString("N0", PtBr), PartialSelectedFoldersCount.ToString("N0", PtBr));
+
     public string? PartialSimulationCpfsNotFoundText => PartialSimulation?.CpfsNotFound?.Count > 0
         ? string.Format(Loc.Tr("{0} selected participant(s) have no photos in this collection."), PartialSimulation.CpfsNotFound.Count)
         : null;
@@ -231,6 +258,8 @@ public partial class CollectionsViewModel
             nameof(PartialSimulationTreatedText), nameof(PartialSimulationRequestedText), nameof(PartialSimulationBillableText),
             nameof(PartialSimulationValueText), nameof(PartialSimulationFreeTrial), nameof(PartialSimulationCpfsNotFoundText),
             nameof(PartialSimulationItems), nameof(PartialSimulationNothingToTreat),
+            nameof(PartialSimulationNotChargedCount), nameof(PartialSimulationHasNotCharged), nameof(PartialSimulationNotChargedText),
+            nameof(PartialRequestButtonText), nameof(PartialShowSelectionHint), nameof(PartialSelectionCountText),
         })
             OnPropertyChanged(name);
     }
@@ -402,7 +431,7 @@ public partial class CollectionsViewModel
             return;
 
         var msg = string.Format(
-            Loc.Tr("Request the treatment of {0} photo(s) for {1}?\n\nThe photos go to the treatment queue right away and the request cannot be cancelled."),
+            Loc.Tr("Treat {0} photo(s) for {1}?\n\nThe amount goes on the invoice of the month. The photos start being treated right away and the request cannot be cancelled."),
             PartialSimulation.BillablePhotoCount.ToString("N0", PtBr),
             PartialSimulationValueText);
         if (!await GlobalAppStateViewModel.Instance.ShowDialogYesNo(msg, Loc.Tr("Partial treatment")))
@@ -416,7 +445,7 @@ public partial class CollectionsViewModel
             if (r?.success == true)
             {
                 GlobalAppStateViewModel.Instance.ShowDialogOk(string.Format(
-                    Loc.Tr("{0} photo(s) were sent to the treatment queue."),
+                    Loc.Tr("Done! {0} photo(s) are being treated. Follow the progress on this screen."),
                     (r.Content?.BillablePhotoCount ?? 0).ToString("N0", PtBr)));
                 ClearPartialSelectionCommand();
                 // A coleção pode ter acabado de ganhar o 1º lote — atualiza o ícone da lista.
@@ -532,6 +561,8 @@ public partial class PartialParticipantRow : ObservableObject
 
     public string Cpf { get; }
     public string Name { get; }
+    // Inicial do nome para o avatar da lista.
+    public string Initial => string.IsNullOrWhiteSpace(Name) ? "?" : Name.Trim().Substring(0, 1).ToUpperInvariant();
     // CPF mascarado na tela (***.456.789-**), o completo só vai pro servidor.
     public string CpfMasked => Cpf?.Length == 11 ? $"***.{Cpf.Substring(3, 3)}.{Cpf.Substring(6, 3)}-**" : Cpf ?? "";
 
@@ -586,6 +617,35 @@ public class PartialBatchRow
         DateTime.SpecifyKind(Dto.ReenqueueAvailableAt.Value, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
     // Reprocessado sem foto pendente (tudo já tratado ou pedido noutro lote): não foi pra fila nem é cobrado.
     public bool Superseded => Dto.Status == "Superseded";
+
+    // Redesign 2026-12-17: etapa do pedido em selo colorido + barra do quanto já foi tratado.
+    public PartialAutoTreatmentPresentation.BatchStage Stage =>
+        PartialAutoTreatmentPresentation.GetBatchStage(Dto.Status, Dto.BillablePhotoCount, Dto.PendingPhotoCount);
+    public string StageText => Stage switch
+    {
+        PartialAutoTreatmentPresentation.BatchStage.Waiting => Loc.Tr("In the queue"),
+        PartialAutoTreatmentPresentation.BatchStage.Treating => Loc.Tr("Being treated"),
+        PartialAutoTreatmentPresentation.BatchStage.Done => Loc.Tr("Done"),
+        PartialAutoTreatmentPresentation.BatchStage.Failed => Loc.Tr("Failed to queue"),
+        _ => Loc.Tr("Not queued"),
+    };
+    public IBrush StageBrush => Stage switch
+    {
+        PartialAutoTreatmentPresentation.BatchStage.Waiting => new SolidColorBrush(Color.Parse("#FF9CA3AF")),
+        PartialAutoTreatmentPresentation.BatchStage.Treating => new SolidColorBrush(Color.Parse("#FFFF9600")),
+        PartialAutoTreatmentPresentation.BatchStage.Done => new SolidColorBrush(Color.Parse("#FF16A34A")),
+        PartialAutoTreatmentPresentation.BatchStage.Failed => new SolidColorBrush(Color.Parse("#FFDC2626")),
+        _ => new SolidColorBrush(Color.Parse("#FF6B7280")),
+    };
+    public bool ShowProgress => Stage is PartialAutoTreatmentPresentation.BatchStage.Waiting
+        or PartialAutoTreatmentPresentation.BatchStage.Treating or PartialAutoTreatmentPresentation.BatchStage.Done;
+    public int Percent => PartialAutoTreatmentPresentation.BatchPercent(Dto.BillablePhotoCount, Dto.PendingPhotoCount);
+    public string ProgressText => string.Format(Loc.Tr("{0} of {1} photos treated"),
+        PartialAutoTreatmentPresentation.TreatedInBatch(Dto.BillablePhotoCount, Dto.PendingPhotoCount).ToString("N0", PtBr),
+        Dto.BillablePhotoCount.ToString("N0", PtBr));
+    public string PhotosAndValueText => string.Format(Loc.Tr("{0} photo(s) · {1}"), BillableText, ValueText);
+    public bool HasSkipped => Dto.SkippedPhotoCount > 0;
+    public string SkippedNoteText => string.Format(Loc.Tr("{0} left out (already treated or requested)"), SkippedText);
 }
 
 // Um item do detalhamento da seleção (participante ou pasta) — usado no resumo do lote e no histórico.

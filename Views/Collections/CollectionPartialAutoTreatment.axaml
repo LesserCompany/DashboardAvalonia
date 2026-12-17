@@ -6,13 +6,47 @@
              xmlns:local="clr-namespace:LesserDashboardClient.Views.Collections"
              xmlns:ui="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia.ProgressRing"
              x:DataType="vm:CollectionsViewModel"
-             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="750"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="900"
              x:Class="LesserDashboardClient.Views.Collections.CollectionPartialAutoTreatment">
-  <!-- Pedido de lote de tratamento parcial: escolhe participantes e/ou pastas, o servidor calcula o lote
-       (sem as já tratadas / já pedidas) e a confirmação manda as fotos pra fila — sem volta. -->
+  <!-- Tratamento parcial (redesign 2026-12-17): apresenta o recurso (benefícios + preço), guia o pedido em 2 passos
+       (escolher as fotos / conferir e confirmar) e mostra os pedidos com a etapa de cada um. O servidor calcula o lote
+       (sem as já tratadas / já pedidas) e a confirmação manda as fotos pra fila, sem volta. -->
+  <UserControl.Styles>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBg}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="18,16" />
+    </Style>
+    <Style Selector="Border.step">
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="CornerRadius" Value="13" />
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.step > TextBlock">
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.chip">
+      <Setter Property="Background" Value="#1FFF9600" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Margin" Value="0,0,8,8" />
+    </Style>
+    <Style Selector="TextBlock.mdl">
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
   <ScrollViewer>
-    <StackPanel Margin="16" Spacing="12">
-      <!-- Voltar + título -->
+    <StackPanel Margin="16" Spacing="14" MaxWidth="980">
+      <!-- Voltar + coleção + atualizar -->
       <Grid ColumnDefinitions="Auto, *, Auto">
         <Button Grid.Column="0" Command="{Binding BackLasViewCommand}" VerticalAlignment="Center"
                 Padding="8,4" Background="Transparent" BorderThickness="0">
@@ -21,15 +55,69 @@
             <TextBlock Text="{Tr 'Back'}" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
-        <StackPanel Grid.Column="1" HorizontalAlignment="Center" Spacing="2">
-          <TextBlock Text="{Tr 'Partial treatment'}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
-          <SelectableTextBlock Text="{Binding SelectedCollection.classCode}" FontSize="13" Foreground="{DynamicResource MetaFg}" HorizontalAlignment="Center" />
-        </StackPanel>
+        <SelectableTextBlock Grid.Column="1" Text="{Binding SelectedCollection.classCode}" FontSize="13"
+                             Foreground="{DynamicResource MetaFg}" HorizontalAlignment="Center" VerticalAlignment="Center" />
         <Button Grid.Column="2" Command="{Binding RefreshPartialAutoTreatmentCommand}" VerticalAlignment="Center"
                 Padding="10,6" ToolTip.Tip="{Tr 'Refresh'}">
-          <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72C;" FontSize="14" />
+          <TextBlock Classes="mdl" Text="&#xE72C;" FontSize="14" />
         </Button>
       </Grid>
+
+      <!-- Apresentação do recurso: o que é, o que o cliente ganha e quanto custa -->
+      <Border CornerRadius="14" Padding="22,20" BorderThickness="1" BorderBrush="#66FF9600">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#33FF9600" Offset="0" />
+            <GradientStop Color="#0AFF9600" Offset="1" />
+          </LinearGradientBrush>
+        </Border.Background>
+        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+          <StackPanel Grid.Column="0" Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="✨" FontSize="26" VerticalAlignment="Center" />
+              <TextBlock Text="{Tr 'Professional treatment, only on the photos you choose'}" FontSize="21" FontWeight="SemiBold"
+                         TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                       Text="{Tr 'Automatic color correction and facial enhancement on the photos of the participants or folders you pick. Ready-to-deliver photos without editing by hand, and you only pay for what you request.'}" />
+            <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
+              <Border Classes="chip">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Classes="mdl" Text="&#xE790;" FontSize="13" Foreground="{DynamicResource Accent}" />
+                  <TextBlock Text="{Tr 'Color and light corrected'}" FontSize="12" FontWeight="SemiBold" />
+                </StackPanel>
+              </Border>
+              <Border Classes="chip">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Classes="mdl" Text="&#xE77B;" FontSize="13" Foreground="{DynamicResource Accent}" />
+                  <TextBlock Text="{Tr 'Natural facial enhancement'}" FontSize="12" FontWeight="SemiBold" />
+                </StackPanel>
+              </Border>
+              <Border Classes="chip">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Classes="mdl" Text="&#xE916;" FontSize="13" Foreground="{DynamicResource Accent}" />
+                  <TextBlock Text="{Tr 'No manual editing'}" FontSize="12" FontWeight="SemiBold" />
+                </StackPanel>
+              </Border>
+              <Border Classes="chip">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Classes="mdl" Text="&#xE73E;" FontSize="13" Foreground="{DynamicResource Accent}" />
+                  <TextBlock Text="{Tr 'You never pay twice for the same photo'}" FontSize="12" FontWeight="SemiBold" />
+                </StackPanel>
+              </Border>
+            </WrapPanel>
+          </StackPanel>
+          <!-- Preço por foto -->
+          <Border Grid.Column="1" IsVisible="{Binding PartialHasUnitPrice}" VerticalAlignment="Center"
+                  Background="{DynamicResource CardBg}" CornerRadius="12" Padding="18,14" MinWidth="170">
+            <StackPanel Spacing="2" HorizontalAlignment="Center">
+              <TextBlock Text="{Tr 'per photo'}" FontSize="12" Foreground="{DynamicResource MetaFg}" HorizontalAlignment="Center" />
+              <TextBlock Text="{Binding PartialUnitPriceText}" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" />
+              <TextBlock Text="{Tr 'charged on the monthly invoice'}" FontSize="11" Foreground="{DynamicResource MetaFg}" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
 
       <!-- Carregando / erro ao carregar a visão geral (sem ela a seleção não aparece) -->
       <StackPanel IsVisible="{Binding PartialOverviewLoadingFirstTime}" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
@@ -46,178 +134,251 @@
         </Grid>
       </Border>
 
-      <!-- Progresso -->
-      <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
-              CornerRadius="10" Padding="14,12" IsVisible="{Binding PartialHasOverview}">
-        <local:PartialAutoTreatmentProgress />
+      <!-- Andamento da coleção (só depois do 1º pedido) -->
+      <Border Classes="card" IsVisible="{Binding PartialShowProgress}">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*, Auto">
+            <TextBlock Grid.Column="0" Text="{Tr 'Collection progress'}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding PartialTreatedOfTotalText}" FontSize="12" Foreground="{DynamicResource MetaFg}" VerticalAlignment="Center" />
+          </Grid>
+          <local:PartialAutoTreatmentProgress />
+        </StackPanel>
       </Border>
 
       <!-- Não elegível -->
       <Border IsVisible="{Binding PartialNotEligibleReason, Converter={x:Static ObjectConverters.IsNotNull}}"
               Background="#1F808080" BorderBrush="#80808080" BorderThickness="1" CornerRadius="8" Padding="12,10">
-        <TextBlock Text="{Binding PartialNotEligibleReason}" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+          <TextBlock Grid.Column="0" Classes="mdl" Text="&#xE946;" FontSize="16" />
+          <TextBlock Grid.Column="1" Text="{Binding PartialNotEligibleReason}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </Grid>
       </Border>
 
-      <StackPanel IsVisible="{Binding PartialIsEligible}" Spacing="12">
-        <!-- Aviso: sem volta -->
-        <Border Background="#1FF59E0B" BorderBrush="#80F59E0B" BorderThickness="1" CornerRadius="8" Padding="12,10">
-          <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
-            <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" Text="&#xE7BA;" FontSize="16" Foreground="#FFF59E0B" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"
-                       Text="{Tr 'Choose folders and/or participants. Photos already treated or already in a batch are left out automatically. Once requested, the batch goes to the treatment queue and cannot be cancelled.'}" />
-          </Grid>
+      <StackPanel IsVisible="{Binding PartialIsEligible}" Spacing="14">
+        <!-- Passo 1: escolher as fotos -->
+        <Border Classes="card">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
+              <Border Grid.Column="0" Classes="step"><TextBlock Text="1" /></Border>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Text="{Tr 'Choose the photos'}" FontWeight="SemiBold" FontSize="16" />
+                <TextBlock Text="{Binding PartialAvailableText}" FontSize="12" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+
+            <TabControl>
+              <!-- "Por participante" vem primeiro: é o jeito mais comum de escolher o lote. -->
+              <TabItem>
+                <TabItem.Header>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="mdl" Text="&#xE716;" FontSize="14" />
+                    <TextBlock Text="{Tr 'By participant'}" VerticalAlignment="Center" />
+                    <Border Background="{DynamicResource Accent}" CornerRadius="8" Padding="6,0" IsVisible="{Binding PartialHasSelectedParticipants}">
+                      <TextBlock Text="{Binding PartialSelectedParticipantsCount}" FontSize="11" Foreground="White" FontWeight="SemiBold" />
+                    </Border>
+                  </StackPanel>
+                </TabItem.Header>
+                <StackPanel Spacing="8" Margin="0,8,0,0">
+                  <TextBox Text="{Binding PartialParticipantSearch}" Watermark="{Tr 'Search by name or CPF'}" />
+                  <StackPanel IsVisible="{Binding PartialParticipantsLoading}" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                    <ui:ProgressRing IsIndeterminate="True" BorderThickness="3" Width="16" Height="16" />
+                    <TextBlock Text="{Tr 'Loading participants...'}" />
+                  </StackPanel>
+                  <TextBlock IsVisible="{Binding PartialParticipantsError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                             Text="{Binding PartialParticipantsError}" Foreground="#FFFF6B6B" TextWrapping="Wrap" />
+                  <!-- A lista inteira de participantes da coleção aparece aqui embaixo; a busca acima só filtra. -->
+                  <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="6" IsVisible="{Binding PartialParticipantsHasRows}">
+                    <TextBlock Grid.Column="0" Text="{Binding PartialParticipantsCountText}" FontSize="12" Foreground="{DynamicResource MetaFg}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Command="{Binding SelectAllVisiblePartialParticipantsCommand}" Padding="10,4" FontSize="12">
+                      <TextBlock Text="{Tr 'Select all listed'}" />
+                    </Button>
+                    <Button Grid.Column="2" Command="{Binding UnselectAllVisiblePartialParticipantsCommand}" Padding="10,4" FontSize="12">
+                      <TextBlock Text="{Tr 'Unselect listed'}" />
+                    </Button>
+                  </Grid>
+                  <TextBlock IsVisible="{Binding PartialParticipantsEmpty}" Text="{Tr 'No participants registered in this collection.'}"
+                             Foreground="{DynamicResource MetaFg}" HorizontalAlignment="Center" />
+                  <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" MaxHeight="360" IsVisible="{Binding PartialParticipantsHasRows}">
+                    <ScrollViewer>
+                      <ItemsControl ItemsSource="{Binding PartialParticipantsFiltered}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:PartialParticipantRow">
+                            <Border BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,0,1" Padding="12,6">
+                              <Grid ColumnDefinitions="36, 34, *, 140" ColumnSpacing="8">
+                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Width="28" Height="28" CornerRadius="14" Background="#33FF9600" VerticalAlignment="Center">
+                                  <TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource Accent}"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="3" Text="{Binding CpfMasked}" VerticalAlignment="Center" Foreground="{DynamicResource MetaFg}" HorizontalAlignment="Right" />
+                              </Grid>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </Border>
+                </StackPanel>
+              </TabItem>
+
+              <TabItem>
+                <TabItem.Header>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="mdl" Text="&#xE8B7;" FontSize="14" />
+                    <TextBlock Text="{Tr 'By folder'}" VerticalAlignment="Center" />
+                    <Border Background="{DynamicResource Accent}" CornerRadius="8" Padding="6,0" IsVisible="{Binding PartialHasSelectedFolders}">
+                      <TextBlock Text="{Binding PartialSelectedFoldersCount}" FontSize="11" Foreground="White" FontWeight="SemiBold" />
+                    </Border>
+                  </StackPanel>
+                </TabItem.Header>
+                <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Margin="0,8,0,0">
+                  <StackPanel>
+                    <Grid ColumnDefinitions="40, *, 90, 90, 90, 110" ColumnSpacing="8" Margin="12,8">
+                      <TextBlock Grid.Column="1" Text="{Tr 'Folder'}" FontWeight="SemiBold" FontSize="12" />
+                      <TextBlock Grid.Column="2" Text="{Tr 'Photos'}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Column="3" Text="{Tr 'Treated'}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Column="4" Text="{Tr 'In the queue'}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Column="5" Text="{Tr 'Can be treated'}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding PartialFolders}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PartialFolderRow">
+                          <Border BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0" Padding="12,6">
+                            <Grid ColumnDefinitions="40, *, 90, 90, 90, 110" ColumnSpacing="8">
+                              <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" VerticalAlignment="Center" />
+                              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Classes="mdl" Text="&#xE8B7;" FontSize="13" Foreground="{DynamicResource MetaFg}" />
+                                <TextBlock Text="{Binding Folder}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Folder}" />
+                              </StackPanel>
+                              <TextBlock Grid.Column="2" Text="{Binding TotalText}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                              <TextBlock Grid.Column="3" Text="{Binding TreatedText}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="{DynamicResource Accent}" />
+                              <TextBlock Grid.Column="4" Text="{Binding PendingText}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#FF9CA3AF" />
+                              <TextBlock Grid.Column="5" Text="{Binding AvailableText}" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="SemiBold" />
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+              </TabItem>
+            </TabControl>
+
+            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
+              <TextBlock Grid.Column="0" Classes="mdl" Text="&#xE946;" FontSize="13" Foreground="{DynamicResource MetaFg}" VerticalAlignment="Top" Margin="0,2,0,0" />
+              <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap"
+                         Text="{Tr 'You can mix participants and folders. Photos that were already treated or are already in a request are left out automatically.'}" />
+            </Grid>
+          </StackPanel>
         </Border>
 
-        <!-- Seleção -->
-        <TabControl>
-          <!-- "Por participante" vem primeiro: é o jeito mais comum de escolher o lote. -->
-          <TabItem>
-            <TabItem.Header>
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBlock Text="{Tr 'By participant'}" VerticalAlignment="Center" />
-                <Border Background="{DynamicResource BadgeBg}" CornerRadius="8" Padding="6,0" IsVisible="{Binding PartialHasSelectedParticipants}">
-                  <TextBlock Text="{Binding PartialSelectedParticipantsCount}" FontSize="11" Foreground="{DynamicResource BadgeFg}" />
+        <!-- Passo 2: conferir e confirmar -->
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+              <Border Grid.Column="0" Classes="step"><TextBlock Text="2" /></Border>
+              <TextBlock Grid.Column="1" Text="{Tr 'Review and confirm'}" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" IsVisible="{Binding PartialHasSelection}">
+                <ui:ProgressRing IsVisible="{Binding PartialSimulating}" IsIndeterminate="True" BorderThickness="3" Width="14" Height="14" />
+                <TextBlock Text="{Binding PartialSelectionCountText}" FontSize="12" Foreground="{DynamicResource MetaFg}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+
+            <!-- Nada escolhido ainda -->
+            <Border IsVisible="{Binding PartialShowSelectionHint}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
+                    CornerRadius="10" Padding="16,18">
+              <StackPanel Spacing="6" HorizontalAlignment="Center">
+                <TextBlock Classes="mdl" Text="&#xE8FD;" FontSize="22" Foreground="{DynamicResource MetaFg}" HorizontalAlignment="Center" />
+                <TextBlock Text="{Tr 'Select participants or folders above to see how many photos will be treated and the exact amount.'}"
+                           TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource MetaFg}" MaxWidth="460" />
+              </StackPanel>
+            </Border>
+
+            <!-- Resumo do lote (simulação no servidor) -->
+            <StackPanel Spacing="12" IsVisible="{Binding PartialHasSimulation}">
+              <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
+                <Border Grid.Column="0" Background="#14FF9600" CornerRadius="10" Padding="14,12">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Tr 'Photos to treat'}" FontSize="12" Foreground="{DynamicResource MetaFg}" />
+                    <TextBlock Text="{Binding PartialSimulationBillableText}" FontSize="28" FontWeight="Bold" />
+                  </StackPanel>
                 </Border>
-              </StackPanel>
-            </TabItem.Header>
-            <StackPanel Spacing="8" Margin="0,8,0,0">
-              <TextBox Text="{Binding PartialParticipantSearch}" Watermark="{Tr 'Search by name or CPF'}" />
-              <StackPanel IsVisible="{Binding PartialParticipantsLoading}" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                <ui:ProgressRing IsIndeterminate="True" BorderThickness="3" Width="16" Height="16" />
-                <TextBlock Text="{Tr 'Loading participants...'}" />
-              </StackPanel>
-              <TextBlock IsVisible="{Binding PartialParticipantsError, Converter={x:Static ObjectConverters.IsNotNull}}"
-                         Text="{Binding PartialParticipantsError}" Foreground="#FFFF6B6B" TextWrapping="Wrap" />
-              <!-- A lista inteira de participantes da coleção aparece aqui embaixo; a busca acima só filtra. -->
-              <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="6" IsVisible="{Binding PartialParticipantsHasRows}">
-                <TextBlock Grid.Column="0" Text="{Binding PartialParticipantsCountText}" FontSize="12" Foreground="{DynamicResource MetaFg}" VerticalAlignment="Center" />
-                <Button Grid.Column="1" Command="{Binding SelectAllVisiblePartialParticipantsCommand}" Padding="10,4" FontSize="12">
-                  <TextBlock Text="{Tr 'Select all listed'}" />
-                </Button>
-                <Button Grid.Column="2" Command="{Binding UnselectAllVisiblePartialParticipantsCommand}" Padding="10,4" FontSize="12">
-                  <TextBlock Text="{Tr 'Unselect listed'}" />
-                </Button>
+                <Border Grid.Column="1" Background="#14FF9600" CornerRadius="10" Padding="14,12">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Tr 'Amount'}" FontSize="12" Foreground="{DynamicResource MetaFg}" />
+                    <TextBlock Text="{Binding PartialSimulationValueText}" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource Accent}" />
+                  </StackPanel>
+                </Border>
               </Grid>
-              <TextBlock IsVisible="{Binding PartialParticipantsEmpty}" Text="{Tr 'No participants registered in this collection.'}"
-                         Foreground="{DynamicResource MetaFg}" HorizontalAlignment="Center" />
-              <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" MaxHeight="360" IsVisible="{Binding PartialParticipantsHasRows}">
-                <ScrollViewer>
-                  <ItemsControl ItemsSource="{Binding PartialParticipantsFiltered}">
+
+              <!-- Fotos que não são cobradas -->
+              <Border IsVisible="{Binding PartialSimulationHasNotCharged}" Background="#1A16A34A" BorderBrush="#6616A34A"
+                      BorderThickness="1" CornerRadius="8" Padding="12,8">
+                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                  <TextBlock Grid.Column="0" Classes="mdl" Text="&#xE73E;" FontSize="14" Foreground="#FF16A34A" />
+                  <TextBlock Grid.Column="1" Text="{Binding PartialSimulationNotChargedText}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+
+              <Expander HorizontalAlignment="Stretch">
+                <Expander.Header>
+                  <TextBlock Text="{Tr 'See the details per participant / folder'}" FontSize="12" />
+                </Expander.Header>
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto, Auto" RowSpacing="4">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Tr 'Selected photos'}" FontSize="12" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding PartialSimulationSelectedText}" FontSize="12" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{Tr 'Already treated (left out)'}" FontSize="12" Foreground="{DynamicResource MetaFg}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PartialSimulationTreatedText}" FontSize="12" HorizontalAlignment="Right" Foreground="{DynamicResource MetaFg}" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="{Tr 'Already in a batch (left out)'}" FontSize="12" Foreground="{DynamicResource MetaFg}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PartialSimulationRequestedText}" FontSize="12" HorizontalAlignment="Right" Foreground="{DynamicResource MetaFg}" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding PartialSimulationItems}" Margin="0,4,0,0">
                     <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="vm:PartialParticipantRow">
-                        <Border BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,0,1" Padding="12,6">
-                          <Grid ColumnDefinitions="40, *, 140" ColumnSpacing="8">
-                            <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Grid.Column="2" Text="{Binding CpfMasked}" VerticalAlignment="Center" Foreground="{DynamicResource MetaFg}" HorizontalAlignment="Right" />
-                          </Grid>
-                        </Border>
+                      <DataTemplate x:DataType="vm:PartialSelectionItemRow">
+                        <Grid ColumnDefinitions="22, *" Margin="0,2">
+                          <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" Text="{Binding Icon}" FontSize="13" VerticalAlignment="Top" Margin="0,2,0,0" />
+                          <StackPanel Grid.Column="1">
+                            <TextBlock Text="{Binding Title}" FontSize="12" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding DetailText}" FontSize="11" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </Grid>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                </ScrollViewer>
+                  <TextBlock Text="{Tr 'A photo that is both in a chosen folder and of a chosen participant appears in both lines, but enters the batch only once.'}"
+                             FontSize="11" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Expander>
+
+              <TextBlock IsVisible="{Binding PartialSimulationFreeTrial}" FontSize="12" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap"
+                         Text="{Tr 'Requested during the free trial: the free trial discount is applied on the invoice.'}" />
+              <TextBlock IsVisible="{Binding PartialSimulationCpfsNotFoundText, Converter={x:Static ObjectConverters.IsNotNull}}"
+                         Text="{Binding PartialSimulationCpfsNotFoundText}" FontSize="12" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" />
+              <Border IsVisible="{Binding PartialSimulationNothingToTreat}" Background="#1FF59E0B" BorderBrush="#80F59E0B"
+                      BorderThickness="1" CornerRadius="8" Padding="12,8">
+                <TextBlock TextWrapping="Wrap" FontSize="12"
+                           Text="{Tr 'No new photos in this selection: they were all already treated or are already in a batch. Each photo can only be requested once.'}" />
               </Border>
             </StackPanel>
-          </TabItem>
 
-          <TabItem>
-            <TabItem.Header>
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBlock Text="{Tr 'By folder'}" VerticalAlignment="Center" />
-                <Border Background="{DynamicResource BadgeBg}" CornerRadius="8" Padding="6,0" IsVisible="{Binding PartialHasSelectedFolders}">
-                  <TextBlock Text="{Binding PartialSelectedFoldersCount}" FontSize="11" Foreground="{DynamicResource BadgeFg}" />
-                </Border>
-              </StackPanel>
-            </TabItem.Header>
-            <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Margin="0,8,0,0">
-              <StackPanel>
-                <Grid ColumnDefinitions="40, *, 90, 90, 90, 110" ColumnSpacing="8" Margin="12,8">
-                  <TextBlock Grid.Column="1" Text="{Tr 'Folder'}" FontWeight="SemiBold" FontSize="12" />
-                  <TextBlock Grid.Column="2" Text="{Tr 'Photos'}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
-                  <TextBlock Grid.Column="3" Text="{Tr 'Treated'}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
-                  <TextBlock Grid.Column="4" Text="{Tr 'In the queue'}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
-                  <TextBlock Grid.Column="5" Text="{Tr 'Available'}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
-                </Grid>
-                <ItemsControl ItemsSource="{Binding PartialFolders}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:PartialFolderRow">
-                      <Border BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0" Padding="12,6">
-                        <Grid ColumnDefinitions="40, *, 90, 90, 90, 110" ColumnSpacing="8">
-                          <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" VerticalAlignment="Center" />
-                          <TextBlock Grid.Column="1" Text="{Binding Folder}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Folder}" />
-                          <TextBlock Grid.Column="2" Text="{Binding TotalText}" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                          <TextBlock Grid.Column="3" Text="{Binding TreatedText}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="{DynamicResource Accent}" />
-                          <TextBlock Grid.Column="4" Text="{Binding PendingText}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#FF9CA3AF" />
-                          <TextBlock Grid.Column="5" Text="{Binding AvailableText}" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="SemiBold" />
-                        </Grid>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-            </Border>
-          </TabItem>
-        </TabControl>
-
-        <!-- Resumo do lote (simulação) -->
-        <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
-                CornerRadius="10" Padding="14,12" IsVisible="{Binding PartialHasSelection}">
-          <StackPanel Spacing="8">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="{Tr 'Batch summary'}" FontWeight="SemiBold" FontSize="15" />
-              <ui:ProgressRing IsVisible="{Binding PartialSimulating}" IsIndeterminate="True" BorderThickness="3" Width="14" Height="14" />
-            </StackPanel>
-            <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto, Auto, Auto, Auto" RowSpacing="4" IsVisible="{Binding PartialHasSimulation}">
-              <TextBlock Grid.Row="0" Grid.Column="0" Text="{Tr 'Selected photos'}" />
-              <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding PartialSimulationSelectedText}" HorizontalAlignment="Right" />
-              <TextBlock Grid.Row="1" Grid.Column="0" Text="{Tr 'Already treated (left out)'}" Foreground="{DynamicResource Accent}" />
-              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PartialSimulationTreatedText}" HorizontalAlignment="Right" Foreground="{DynamicResource Accent}" />
-              <TextBlock Grid.Row="2" Grid.Column="0" Text="{Tr 'Already in a batch (left out)'}" Foreground="#FF9CA3AF" />
-              <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PartialSimulationRequestedText}" HorizontalAlignment="Right" Foreground="#FF9CA3AF" />
-              <TextBlock Grid.Row="3" Grid.Column="0" Text="{Tr 'Photos in this batch'}" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PartialSimulationBillableText}" HorizontalAlignment="Right" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="4" Grid.Column="0" Text="{Tr 'Amount'}" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding PartialSimulationValueText}" HorizontalAlignment="Right" FontWeight="SemiBold" />
-            </Grid>
-            <!-- Detalhamento: a qual participante/pasta o lote se destina, com as contas de cada um. -->
-            <StackPanel Spacing="4" IsVisible="{Binding PartialHasSimulation}">
-              <TextBlock Text="{Tr 'Per folder / participant'}" FontSize="12" FontWeight="SemiBold" Margin="0,4,0,0" />
-              <ItemsControl ItemsSource="{Binding PartialSimulationItems}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:PartialSelectionItemRow">
-                    <Grid ColumnDefinitions="22, *" Margin="0,2">
-                      <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" Text="{Binding Icon}" FontSize="13" VerticalAlignment="Top" Margin="0,2,0,0" />
-                      <StackPanel Grid.Column="1">
-                        <TextBlock Text="{Binding Title}" FontSize="12" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding DetailText}" FontSize="11" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap" />
-                      </StackPanel>
-                    </Grid>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <TextBlock Text="{Tr 'A photo that is both in a chosen folder and of a chosen participant appears in both lines, but enters the batch only once.'}"
-                         FontSize="11" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap" />
-            </StackPanel>
-            <TextBlock IsVisible="{Binding PartialSimulationFreeTrial}" FontSize="11" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap"
-                       Text="{Tr 'Requested during the free trial: the free trial discount is applied on the invoice.'}" />
-            <TextBlock IsVisible="{Binding PartialSimulationCpfsNotFoundText, Converter={x:Static ObjectConverters.IsNotNull}}"
-                       Text="{Binding PartialSimulationCpfsNotFoundText}" FontSize="11" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" />
-            <Border IsVisible="{Binding PartialSimulationNothingToTreat}" Background="#1FF59E0B" BorderBrush="#80F59E0B"
-                    BorderThickness="1" CornerRadius="6" Padding="10,8">
-              <TextBlock TextWrapping="Wrap" FontSize="12"
-                         Text="{Tr 'No new photos in this selection: they were all already treated or are already in a batch. Each photo can only be requested once.'}" />
-            </Border>
             <TextBlock IsVisible="{Binding PartialMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
                        Text="{Binding PartialMessage}" Foreground="#FFFF6B6B" TextWrapping="Wrap" />
-            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8" Margin="0,4,0,0">
-              <Button Grid.Column="0" Command="{Binding ClearPartialSelectionCommand}" Padding="12,8">
+
+            <!-- Ação -->
+            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10" IsVisible="{Binding PartialHasSelection}">
+              <Button Grid.Column="0" Command="{Binding ClearPartialSelectionCommand}" Padding="14,10">
                 <TextBlock Text="{Tr 'Clear selection'}" />
               </Button>
               <Button Grid.Column="1" Command="{Binding RequestPartialAutoTreatmentCommand}" IsEnabled="{Binding PartialCanRequest}"
-                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="12,8"
-                      Background="{DynamicResource SystemControlBackgroundAccentBrush}" Foreground="White" BorderThickness="0">
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,10" CornerRadius="8"
+                      Background="{DynamicResource Accent}" Foreground="White" BorderThickness="0">
                 <Panel>
-                  <TextBlock Text="{Tr 'Request treatment'}" IsVisible="{Binding !PartialRequesting}" FontWeight="SemiBold" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !PartialRequesting}">
+                    <TextBlock Text="✨" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding PartialRequestButtonText}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
+                  </StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding PartialRequesting}">
                     <ui:ProgressRing IsIndeterminate="True" BorderThickness="3" Width="14" Height="14" />
                     <TextBlock Text="{Tr 'Sending to the queue...'}" />
@@ -225,63 +386,90 @@
                 </Panel>
               </Button>
             </Grid>
+
+            <!-- O que acontece depois: tranquiliza antes de confirmar -->
+            <StackPanel Spacing="4" IsVisible="{Binding PartialHasSelection}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="mdl" Text="&#xE73E;" FontSize="12" Foreground="#FF16A34A" />
+                <TextBlock Text="{Tr 'Nothing is charged now: the amount goes on the invoice of the month.'}" FontSize="12" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="mdl" Text="&#xE73E;" FontSize="12" Foreground="#FF16A34A" />
+                <TextBlock Text="{Tr 'The photos start being treated right away and you follow the progress on this screen.'}" FontSize="12" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="mdl" Text="&#xE946;" FontSize="12" Foreground="{DynamicResource MetaFg}" />
+                <TextBlock Text="{Tr 'Once confirmed, the request cannot be cancelled.'}" FontSize="12" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap" />
+              </StackPanel>
+            </StackPanel>
           </StackPanel>
         </Border>
       </StackPanel>
 
-      <!-- Lotes já pedidos -->
-      <StackPanel IsVisible="{Binding PartialHasBatches}" Spacing="6">
-        <TextBlock Text="{Tr 'Requested batches'}" FontWeight="SemiBold" FontSize="15" />
-        <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8">
-          <StackPanel>
-            <Grid ColumnDefinitions="125, *, 140, 80, 80, 110" ColumnSpacing="8" Margin="12,8">
-              <TextBlock Grid.Column="0" Text="{Tr 'Date'}" FontWeight="SemiBold" FontSize="12" />
-              <TextBlock Grid.Column="1" Text="{Tr 'Selection'}" FontWeight="SemiBold" FontSize="12" />
-              <TextBlock Grid.Column="2" Text="{Tr 'Requested by'}" FontWeight="SemiBold" FontSize="12" />
-              <TextBlock Grid.Column="3" Text="{Tr 'Photos'}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
-              <TextBlock Grid.Column="4" Text="{Tr 'Left out'}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
-              <TextBlock Grid.Column="5" Text="{Tr 'Amount'}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
-            </Grid>
-            <ItemsControl ItemsSource="{Binding PartialBatches}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:PartialBatchRow">
-                  <Border BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0" Padding="12,6">
-                    <Grid ColumnDefinitions="125, *, 140, 80, 80, 110" ColumnSpacing="8">
-                      <TextBlock Grid.Column="0" Text="{Binding DateText}" VerticalAlignment="Center" FontSize="12" />
-                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                        <TextBlock Text="{Binding SelectionText}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SelectionText}"
-                                   IsVisible="{Binding !HasItems}" />
-                        <ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding HasItems}">
-                          <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:PartialSelectionItemRow">
-                              <Grid ColumnDefinitions="18, *">
-                                <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" Text="{Binding Icon}" FontSize="11" VerticalAlignment="Top" Margin="0,2,0,0" />
-                                <StackPanel Grid.Column="1">
-                                  <TextBlock Text="{Binding Title}" FontSize="12" TextWrapping="Wrap" />
-                                  <TextBlock Text="{Binding DetailText}" FontSize="10" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap" />
-                                </StackPanel>
-                              </Grid>
-                            </DataTemplate>
-                          </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock IsVisible="{Binding EnqueueFailed}" Text="{Tr 'Failed to queue'}" FontSize="11" Foreground="#FFFF6B6B" />
-                        <TextBlock IsVisible="{Binding ShowReenqueueAvailableAt}" Text="{Binding ReenqueueAvailableAtText}" FontSize="11" Foreground="{DynamicResource MetaFg}" />
-                        <Button IsVisible="{Binding CanReenqueue}" Content="{Tr 'Requeue batch'}" Padding="10,3" FontSize="11" HorizontalAlignment="Left" Margin="0,2,0,0"
-                                Command="{Binding $parent[UserControl].((vm:CollectionsViewModel)DataContext).ReenqueuePartialBatchCommand}"
-                                CommandParameter="{Binding}" />
-                        <TextBlock IsVisible="{Binding Superseded}" Text="{Tr 'Not queued - photos already treated or in another batch (not charged)'}" FontSize="11" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap" />
-                      </StackPanel>
-                      <TextBlock Grid.Column="2" Text="{Binding RequestedByText}" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="3" Text="{Binding BillableText}" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="12" />
-                      <TextBlock Grid.Column="4" Text="{Binding SkippedText}" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="12" Foreground="{DynamicResource MetaFg}" />
-                      <TextBlock Grid.Column="5" Text="{Binding ValueText}" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" />
-                    </Grid>
-                  </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </StackPanel>
-        </Border>
+      <!-- Pedidos já feitos -->
+      <StackPanel IsVisible="{Binding PartialHasBatches}" Spacing="8">
+        <TextBlock Text="{Tr 'Your requests'}" FontWeight="SemiBold" FontSize="16" />
+        <ItemsControl ItemsSource="{Binding PartialBatches}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PartialBatchRow">
+              <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
+                      CornerRadius="10" Padding="14,12">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock Text="{Binding PhotosAndValueText}" FontWeight="SemiBold" FontSize="14" />
+                      <TextBlock FontSize="11" Foreground="{DynamicResource MetaFg}">
+                        <Run Text="{Binding DateText}" />
+                        <Run Text=" · " />
+                        <Run Text="{Binding RequestedByText}" />
+                      </TextBlock>
+                    </StackPanel>
+                    <Border Grid.Column="1" Background="{Binding StageBrush}" CornerRadius="10" Padding="10,3" VerticalAlignment="Top">
+                      <TextBlock Text="{Binding StageText}" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+                    </Border>
+                  </Grid>
+
+                  <StackPanel Spacing="4" IsVisible="{Binding ShowProgress}">
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent}" Height="8" CornerRadius="4"
+                                 Foreground="{Binding StageBrush}" />
+                    <TextBlock Text="{Binding ProgressText}" FontSize="11" Foreground="{DynamicResource MetaFg}" />
+                  </StackPanel>
+
+                  <TextBlock Text="{Binding SelectionText}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SelectionText}"
+                             IsVisible="{Binding !HasItems}" />
+                  <Expander IsVisible="{Binding HasItems}" HorizontalAlignment="Stretch">
+                    <Expander.Header>
+                      <TextBlock Text="{Binding SelectionText}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                    </Expander.Header>
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PartialSelectionItemRow">
+                          <Grid ColumnDefinitions="18, *" Margin="0,2">
+                            <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" Text="{Binding Icon}" FontSize="11" VerticalAlignment="Top" Margin="0,2,0,0" />
+                            <StackPanel Grid.Column="1">
+                              <TextBlock Text="{Binding Title}" FontSize="12" TextWrapping="Wrap" />
+                              <TextBlock Text="{Binding DetailText}" FontSize="10" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap" />
+                            </StackPanel>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Expander>
+
+                  <TextBlock IsVisible="{Binding HasSkipped}" Text="{Binding SkippedNoteText}" FontSize="11" Foreground="{DynamicResource MetaFg}" />
+                  <TextBlock IsVisible="{Binding ShowReenqueueAvailableAt}" Text="{Binding ReenqueueAvailableAtText}" FontSize="11" Foreground="{DynamicResource MetaFg}" />
+                  <Button IsVisible="{Binding CanReenqueue}" Content="{Tr 'Requeue batch'}" Padding="10,4" FontSize="12" HorizontalAlignment="Left"
+                          Command="{Binding $parent[UserControl].((vm:CollectionsViewModel)DataContext).ReenqueuePartialBatchCommand}"
+                          CommandParameter="{Binding}" />
+                  <TextBlock IsVisible="{Binding Superseded}" Text="{Tr 'Not queued - photos already treated or in another batch (not charged)'}" FontSize="11" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </StackPanel>
     </StackPanel>
   </ScrollViewer>

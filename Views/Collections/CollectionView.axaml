@@ -373,22 +373,38 @@
                   Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                   CornerRadius="10" Padding="14,12">
             <StackPanel Spacing="8">
-              <Grid ColumnDefinitions="*, Auto">
-                <TextBlock Grid.Column="0" Text="{Tr 'Partial treatment'}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                <Button Grid.Column="1" Command="{Binding OpenPartialAutoTreatmentViewCommand}" Padding="12,6"
-                        IsEnabled="{Binding !SelectedCollectionIsCanceled}"
-                        ToolTip.Tip="{Tr 'Choose folders or participants and request the treatment of their photos'}">
+              <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <!-- Mesmo símbolo do ícone de tratamento parcial da lista (PartialAutoTreatmentIcon). -->
-                    <TextBlock VerticalAlignment="Center">
-                      <Run Text="✨" FontSize="12" />
-                      <Run Text="¹⁄∞" FontSize="10" FontWeight="SemiBold" />
-                    </TextBlock>
-                    <TextBlock Text="{Tr 'Manage batches'}" VerticalAlignment="Center" />
+                    <TextBlock Text="✨" FontSize="14" VerticalAlignment="Center" />
+                    <TextBlock Text="{Tr 'Partial treatment'}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
                   </StackPanel>
+                  <!-- Coleção ainda sem pedido: apresenta o recurso. Depois do 1º pedido, o progresso abaixo. -->
+                  <TextBlock IsVisible="{Binding PartialShowIntroduction}" FontSize="12" Foreground="{DynamicResource MetaFg}" TextWrapping="Wrap"
+                             Text="{Tr 'Color correction and facial enhancement only on the photos you choose. You only pay for what you request.'}" />
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <StackPanel.IsVisible>
+                      <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="PartialShowIntroduction" />
+                        <Binding Path="PartialHasUnitPrice" />
+                      </MultiBinding>
+                    </StackPanel.IsVisible>
+                    <TextBlock Text="{Binding PartialUnitPriceText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
+                    <TextBlock Text="{Tr 'per photo'}" FontSize="12" Foreground="{DynamicResource MetaFg}" />
+                  </StackPanel>
+                </StackPanel>
+                <Button Grid.Column="1" Command="{Binding OpenPartialAutoTreatmentViewCommand}" Padding="14,8" CornerRadius="8"
+                        IsEnabled="{Binding !SelectedCollectionIsCanceled}" VerticalAlignment="Center"
+                        Background="{DynamicResource Accent}" Foreground="White" BorderThickness="0"
+                        ToolTip.Tip="{Tr 'Choose folders or participants and request the treatment of their photos'}">
+                  <Panel>
+                    <TextBlock Text="{Tr 'Choose photos to treat'}" FontWeight="SemiBold" IsVisible="{Binding !PartialShowProgress}" />
+                    <TextBlock Text="{Tr 'Follow up and request more'}" FontWeight="SemiBold" IsVisible="{Binding PartialShowProgress}" />
+                  </Panel>
                 </Button>
               </Grid>
-              <local:PartialAutoTreatmentProgress IsVisible="{Binding PartialHasOverview}" />
+              <local:PartialAutoTreatmentProgress IsVisible="{Binding PartialShowProgress}" />
               <TextBlock IsVisible="{Binding PartialOverviewError, Converter={x:Static ObjectConverters.IsNotNull}}"
                          Text="{Binding PartialOverviewError}" FontSize="11" Foreground="#FFFF6B6B" TextWrapping="Wrap" />
               <TextBlock IsVisible="{Binding PartialNotEligibleReason, Converter={x:Static ObjectConverters.IsNotNull}}"
