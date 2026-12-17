@@ -74,7 +74,7 @@
         <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
           <StackPanel Grid.Column="0" Spacing="10">
             <StackPanel Orientation="Horizontal" Spacing="10">
-              <TextBlock Text="✨" FontSize="26" VerticalAlignment="Center" />
+              <local:PartialAutoTreatmentGlyph Width="34" Height="30" VerticalAlignment="Center" />
               <TextBlock Text="{Tr 'Professional treatment, only on the photos you choose'}" FontSize="21" FontWeight="SemiBold"
                          TextWrapping="Wrap" VerticalAlignment="Center" />
             </StackPanel>

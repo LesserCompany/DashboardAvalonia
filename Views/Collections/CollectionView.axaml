@@ -377,7 +377,7 @@
                 <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <!-- Mesmo símbolo do ícone de tratamento parcial da lista (PartialAutoTreatmentIcon). -->
-                    <TextBlock Text="✨" FontSize="14" VerticalAlignment="Center" />
+                    <local:PartialAutoTreatmentGlyph Width="18" Height="16" VerticalAlignment="Center" />
                     <TextBlock Text="{Tr 'Partial treatment'}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
                   </StackPanel>
                   <!-- Coleção ainda sem pedido: apresenta o recurso. Depois do 1º pedido, o progresso abaixo. -->

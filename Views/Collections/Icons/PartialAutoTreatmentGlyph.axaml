@@ -1,0 +1,21 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="34" d:DesignHeight="30"
+             x:Class="LesserDashboardClient.Views.Collections.PartialAutoTreatmentGlyph">
+  <!-- Símbolo do tratamento parcial (2026-12-17): círculo com metade preenchida (só parte das fotos) e uma faísca
+       no canto (tratamento). Diferente do ✨ do tratamento total. Vetorial: o tamanho vem de Width/Height de quem usa. -->
+  <Viewbox Stretch="Uniform">
+    <Canvas Width="17" Height="15">
+      <!-- Metade tratada -->
+      <Path Fill="{DynamicResource Accent}" Data="M7,3.5 A5.5,5.5 0 0 1 7,14.5 Z" />
+      <!-- Contorno do círculo (todas as fotos) -->
+      <Ellipse Canvas.Left="1.5" Canvas.Top="3.5" Width="11" Height="11"
+               Stroke="{DynamicResource Accent}" StrokeThickness="1.5" />
+      <!-- Faísca -->
+      <Path Fill="{DynamicResource Accent}"
+            Data="M13.5,0 L14.25,2.25 L16.5,3 L14.25,3.75 L13.5,6 L12.75,3.75 L10.5,3 L12.75,2.25 Z" />
+    </Canvas>
+  </Viewbox>
+</UserControl>
