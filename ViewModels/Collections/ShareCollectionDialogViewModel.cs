@@ -5,12 +5,14 @@ using Avalonia.Media.Imaging;
 using CodingSeb.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LesserDashboardClient.Helpers;
 using LesserDashboardClient.Models;
 using LesserDashboardClient.Services;
 using SharedClientSide.ServerInteraction.Users.Companies;
 using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace LesserDashboardClient.ViewModels.Collections;
@@ -19,6 +21,8 @@ public partial class ShareCollectionDialogViewModel : ObservableObject
 {
     private readonly string _classCode;
     private readonly string _companyUsername;
+    private readonly ShareLinkPreferenceStore _preferences = new();
+    private bool _loaded;
 
     [ObservableProperty] private string shareLink = string.Empty;
     [ObservableProperty] private Bitmap? qrCodeImage;
@@ -43,17 +47,26 @@ public partial class ShareCollectionDialogViewModel : ObservableObject
             BaseOptions.Add(new ShareLinkBaseOption
             {
                 CustomDomain = customDomain,
+                DisplayHost = displayHost,
                 DisplayLabel = label
             });
         }
 
-        SelectedBaseOption = BaseOptions.Count > 0 ? BaseOptions[0] : null;
+        // Abre no endereço salvo para a empresa; sem preferência (ou se o domínio saiu), no visualizador padrão.
+        var preferred = ShareLinkPreferenceStore.PreferredIndex(
+            BaseOptions.Select(x => x.DisplayHost).ToList(),
+            _preferences.GetPreferredHost(_companyUsername));
+        SelectedBaseOption = BaseOptions.Count > 0 ? BaseOptions[preferred] : null;
+        _loaded = true;
         OnPropertyChanged(nameof(IsBaseSelectorVisible));
         RefreshLinkAndQrCode();
     }
 
     partial void OnSelectedBaseOptionChanged(ShareLinkBaseOption? value)
     {
+        // Só a escolha do usuário vira preferência, não a seleção inicial.
+        if (_loaded && value != null)
+            _preferences.SetPreferredHost(_companyUsername, value.DisplayHost);
         LinkCopied = false;
         RefreshLinkAndQrCode();
     }
