@@ -1728,5 +1728,8 @@
   "{0} left out (already treated or requested)": {
     "en-US": "{0} left out (already treated or requested)",
     "pt-BR": "{0} ficaram de fora (já tratadas ou já pedidas)"
+  },
+  "The collection ID cannot contain slashes": {
+    "pt-BR": "O ID da coleção não pode conter barras (/ ou \\)."
   }
 }

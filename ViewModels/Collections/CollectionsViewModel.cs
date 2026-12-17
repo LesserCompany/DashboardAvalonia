@@ -675,6 +675,8 @@ public partial class CollectionsViewModel : ViewModelBase
     [ObservableProperty] public bool tbCollectionNameIsEmpty = false;
     [ObservableProperty] public bool tbCollectionNameIsTooShort = false;
     [ObservableProperty] public bool tbCollectionNameHasInvalidChars = false;
+    /// <summary>"/" ou "\" no ID de uma coleção nova (ver <see cref="NewCollectionClassCodeRules"/>).</summary>
+    [ObservableProperty] public bool tbCollectionNameHasFolderSeparator = false;
     [ObservableProperty] public string tbEventFolder;
     partial void OnTbEventFolderChanged(string value)
     {
@@ -1237,12 +1239,16 @@ public partial class CollectionsViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(IsCreateCollectionButtonVisible));
         OnPropertyChanged(nameof(IsReuploadActionButtonsVisible));
+        OnPropertyChanged(nameof(IsCreatingNewCollectionId));
+        ValidateCollectionName();
     }
     partial void OnIsViewingCollectionConfigChanged(bool value)
     {
         OnPropertyChanged(nameof(NewCollectionFormIsEnabled));
         OnPropertyChanged(nameof(IsCreateCollectionButtonVisible));
         OnPropertyChanged(nameof(IsReuploadActionButtonsVisible));
+        OnPropertyChanged(nameof(IsCreatingNewCollectionId));
+        ValidateCollectionName();
         RefreshViewedCollectionCombo();
     }
     [ObservableProperty] public bool? cbOcr;
@@ -2678,8 +2684,17 @@ public partial class CollectionsViewModel : ViewModelBase
         TbCollectionNameHasInvalidChars = !TbCollectionNameIsEmpty
             && !TbCollectionNameIsTooShort
             && !IsTextAllowed(TbCollectionName);
-        TbCollectionNameHasError = TbCollectionNameIsEmpty || TbCollectionNameIsTooShort || TbCollectionNameHasInvalidChars;
+        TbCollectionNameHasFolderSeparator = IsCreatingNewCollectionId
+            && NewCollectionClassCodeRules.HasForbiddenChar(TbCollectionName);
+        TbCollectionNameHasError = TbCollectionNameIsEmpty || TbCollectionNameIsTooShort || TbCollectionNameHasInvalidChars
+            || TbCollectionNameHasFolderSeparator;
     }
+
+    /// <summary>
+    /// O formulário está criando uma coleção (não reenviando nem vendo uma existente): só aí vale a regra de
+    /// <see cref="NewCollectionClassCodeRules"/>, para não travar coleções antigas que já têm "/" no ID.
+    /// </summary>
+    public bool IsCreatingNewCollectionId => !IsReupload && !IsViewingCollectionConfig;
     
     private bool CheckIfClassAlreadyExists(string classCode)
     {
@@ -4630,6 +4645,12 @@ public partial class CollectionsViewModel : ViewModelBase
             {
                 ValidateCollectionName();
                 GlobalAppStateViewModel.Instance.ShowDialogOk(Loc.Tr("The class code can only contain letters and numbers"));
+                return;
+            }
+            if (!saveOnly && IsCreatingNewCollectionId && NewCollectionClassCodeRules.HasForbiddenChar(TbCollectionName))
+            {
+                ValidateCollectionName();
+                GlobalAppStateViewModel.Instance.ShowDialogOk(Loc.Tr("The collection ID cannot contain slashes"));
                 return;
             }
             if (CollectionCreationQueue.Contains(TbCollectionName))

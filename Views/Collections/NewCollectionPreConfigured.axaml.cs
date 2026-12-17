@@ -122,7 +122,8 @@ public partial class NewCollectionPreConfigured : UserControl
 
     private void TextBox_TextInput(object? sender, Avalonia.Input.TextInputEventArgs e)
     {
-        if (DataContext is CollectionsViewModel vm && !string.IsNullOrEmpty(e.Text) && !vm.IsTextAllowed(e.Text))
+        if (DataContext is CollectionsViewModel vm && !string.IsNullOrEmpty(e.Text) && (!vm.IsTextAllowed(e.Text)
+            || (vm.IsCreatingNewCollectionId && LesserDashboardClient.Helpers.NewCollectionClassCodeRules.HasForbiddenChar(e.Text))))
             e.Handled = true;
     }
     private void Border_OnDragOver(object? sender, DragEventArgs e)

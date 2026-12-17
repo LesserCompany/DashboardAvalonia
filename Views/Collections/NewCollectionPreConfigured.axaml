@@ -39,6 +39,7 @@
           <TextBlock Margin="10 0 0 0" IsVisible="{Binding TbCollectionNameIsEmpty}" FontSize="10" Text="{Tr 'Collection ID is required'}" Foreground="Red" />
           <TextBlock Margin="10 0 0 0" IsVisible="{Binding TbCollectionNameIsTooShort}" FontSize="10" Text="{Tr 'Collection ID must have at least 3 characters'}" Foreground="Red" />
           <TextBlock Margin="10 0 0 0" IsVisible="{Binding TbCollectionNameHasInvalidChars}" FontSize="10" Text="{Tr 'The class code can only contain letters and numbers'}" Foreground="Red" />
+          <TextBlock Margin="10 0 0 0" IsVisible="{Binding TbCollectionNameHasFolderSeparator}" FontSize="10" Text="{Tr 'The collection ID cannot contain slashes'}" Foreground="Red" />
         </StackPanel>
 
         <TextBlock Grid.Row="1" Grid.Column="0" Text="{Tr 'Event Folder:'}" VerticalAlignment="Center"  />
