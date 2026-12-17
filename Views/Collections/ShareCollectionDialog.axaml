@@ -119,43 +119,8 @@
           <TextBlock Text="{Tr 'Send by email description'}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MetaFg}"/>
         </StackPanel>
 
-        <TabControl Padding="0,8,0,0" IsEnabled="{Binding !IsSendingEmails}" SelectedIndex="{Binding EmailTabIndex}">
-          <TabItem Header="{Tr 'Loose invite'}" FontSize="13">
-            <StackPanel Spacing="8">
-              <TextBox Text="{Binding LooseEmailsText}"
-                       AcceptsReturn="True"
-                       TextWrapping="Wrap"
-                       MinHeight="80"
-                       MaxHeight="160"
-                       Watermark="{Tr 'Paste the emails watermark'}"/>
-              <TextBlock Text="{Binding LooseSummaryText}" IsVisible="{Binding HasLooseSummary}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MetaFg}"/>
-              <Button Command="{Binding SendLooseCommand}"
-                      IsEnabled="{Binding CanSendLoose}"
-                      Content="{Binding SendLooseButtonText}"
-                      HorizontalAlignment="Right"
-                      Padding="14,8"
-                      CornerRadius="8"
-                      Background="{DynamicResource SystemAccentColor}"
-                      Foreground="White"/>
-            </StackPanel>
-          </TabItem>
-          <TabItem Header="{Tr 'Participant invite'}" FontSize="13" IsVisible="{Binding CanRegisterParticipants}">
-            <StackPanel Spacing="8">
-              <TextBlock Text="{Tr 'Participant invite description'}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MetaFg}"/>
-              <TextBox Text="{Binding ParticipantCpf}" Watermark="{Tr 'CPF (required)'}"/>
-              <TextBox Text="{Binding ParticipantName}" Watermark="{Tr 'Name'}"/>
-              <TextBox Text="{Binding ParticipantEmail}" Watermark="{Tr 'Email'}"/>
-              <TextBlock Text="{Tr 'Invalid email'}" IsVisible="{Binding ParticipantEmailInvalid}" FontSize="11" Foreground="Red"/>
-              <Button Command="{Binding SendParticipantCommand}"
-                      IsEnabled="{Binding CanSendParticipant}"
-                      Content="{Tr 'Register and send'}"
-                      HorizontalAlignment="Right"
-                      Padding="14,8"
-                      CornerRadius="8"
-                      Background="{DynamicResource SystemAccentColor}"
-                      Foreground="White"/>
-            </StackPanel>
-          </TabItem>
+        <TextBlock Text="{Tr 'Send to participant:'}" FontWeight="SemiBold" FontSize="13" Margin="0,4,0,0"/>
+        <TabControl Padding="0,8,0,0" IsEnabled="{Binding !IsSendingEmails}">
           <TabItem Header="{Tr 'Registered participants'}" FontSize="13">
             <StackPanel Spacing="8">
               <TextBlock Text="{Tr 'Registered participants description'}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MetaFg}"/>
@@ -206,6 +171,42 @@
                         Background="{DynamicResource SystemAccentColor}"
                         Foreground="White"/>
               </StackPanel>
+            </StackPanel>
+          </TabItem>
+          <TabItem Header="{Tr 'Participant invite'}" FontSize="13" IsVisible="{Binding CanRegisterParticipants}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{Tr 'Participant invite description'}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MetaFg}"/>
+              <TextBox Text="{Binding ParticipantCpf}" Watermark="{Tr 'CPF (required)'}"/>
+              <TextBox Text="{Binding ParticipantName}" Watermark="{Tr 'Name'}"/>
+              <TextBox Text="{Binding ParticipantEmail}" Watermark="{Tr 'Email'}"/>
+              <TextBlock Text="{Tr 'Invalid email'}" IsVisible="{Binding ParticipantEmailInvalid}" FontSize="11" Foreground="Red"/>
+              <Button Command="{Binding SendParticipantCommand}"
+                      IsEnabled="{Binding CanSendParticipant}"
+                      Content="{Tr 'Register and send'}"
+                      HorizontalAlignment="Right"
+                      Padding="14,8"
+                      CornerRadius="8"
+                      Background="{DynamicResource SystemAccentColor}"
+                      Foreground="White"/>
+            </StackPanel>
+          </TabItem>
+          <TabItem Header="{Tr 'Loose invite'}" FontSize="13">
+            <StackPanel Spacing="8">
+              <TextBox Text="{Binding LooseEmailsText}"
+                       AcceptsReturn="True"
+                       TextWrapping="Wrap"
+                       MinHeight="80"
+                       MaxHeight="160"
+                       Watermark="{Tr 'Paste the emails watermark'}"/>
+              <TextBlock Text="{Binding LooseSummaryText}" IsVisible="{Binding HasLooseSummary}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MetaFg}"/>
+              <Button Command="{Binding SendLooseCommand}"
+                      IsEnabled="{Binding CanSendLoose}"
+                      Content="{Binding SendLooseButtonText}"
+                      HorizontalAlignment="Right"
+                      Padding="14,8"
+                      CornerRadius="8"
+                      Background="{DynamicResource SystemAccentColor}"
+                      Foreground="White"/>
             </StackPanel>
           </TabItem>
         </TabControl>

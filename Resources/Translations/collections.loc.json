@@ -1742,7 +1742,7 @@
     "pt-BR": "Avulso"
   },
   "Participant invite": {
-    "pt-BR": "Novo participante"
+    "pt-BR": "Cadastrar novo"
   },
   "Paste the emails watermark": {
     "pt-BR": "Cole os e-mails separados por vírgula, ponto e vírgula ou um por linha (dá para colar uma coluna do Excel)"
@@ -1838,7 +1838,7 @@
     "pt-BR": "Não foi possível enviar."
   },
   "Registered participants": {
-    "pt-BR": "Cadastrados"
+    "pt-BR": "Já cadastrado"
   },
   "Registered participants description": {
     "pt-BR": "Participantes já cadastrados nesta coleção. Marque quem deve receber o link por e-mail; quem não tem e-mail cadastrado aparece desabilitado."
@@ -1863,5 +1863,8 @@
   },
   "Could not load the participants.": {
     "pt-BR": "Não foi possível carregar os participantes."
+  },
+  "Send to participant:": {
+    "pt-BR": "Enviar para participante:"
   }
 }

@@ -25,7 +25,7 @@ public sealed partial class RegisteredParticipantRow : ObservableObject
     [ObservableProperty] private bool isSelected;
 }
 
-// Aba "Cadastrados": participantes que já estão na coleção (GetGraduatesByCPFByClassCode, a mesma rota da
+// Aba "Já cadastrado" (a primeira, carregada ao abrir a janela): participantes que já estão na coleção (GetGraduatesByCPFByClassCode, a mesma rota da
 // tela de IDs, com a permissão de coleções). O envio vai como avulso, só com o e-mail: o participante já
 // existe, então não há o que cadastrar de novo (e o avulso não exige a permissão de gerenciar IDs).
 public partial class ShareCollectionDialogViewModel
@@ -42,11 +42,6 @@ public partial class ShareCollectionDialogViewModel
     [ObservableProperty] private string registeredErrorText = string.Empty;
 
     [ObservableProperty] private string registeredFilter = string.Empty;
-
-    /// <summary>Índice da aba selecionada; a lista de cadastrados só carrega quando a aba é aberta.</summary>
-    [ObservableProperty] private int emailTabIndex;
-
-    public const int RegisteredTabIndex = 2;
 
     public bool HasRegisteredError => !string.IsNullOrEmpty(RegisteredErrorText);
     public bool ShowRegisteredEmpty => _registeredLoaded && !IsLoadingRegistered && !HasRegisteredError && _registeredAll.Count == 0;
@@ -82,12 +77,6 @@ public partial class ShareCollectionDialogViewModel
     }
 
     partial void OnRegisteredFilterChanged(string value) => ApplyRegisteredFilter();
-
-    partial void OnEmailTabIndexChanged(int value)
-    {
-        if (value == RegisteredTabIndex && !_registeredLoaded && !IsLoadingRegistered)
-            _ = LoadRegisteredAsync();
-    }
 
     partial void OnIsSendingEmailsChanged(bool value) => OnPropertyChanged(nameof(CanSendRegistered));
 
