@@ -33,10 +33,11 @@ public partial class ShareCollectionDialogViewModel : ObservableObject
 
     public bool IsBaseSelectorVisible => BaseOptions.Count > 1;
 
-    public ShareCollectionDialogViewModel(string classCode, string companyUsername, Company? company)
+    public ShareCollectionDialogViewModel(string classCode, string companyUsername, Company? company, bool canRegisterParticipants = false)
     {
         _classCode = classCode ?? throw new ArgumentNullException(nameof(classCode));
         _companyUsername = companyUsername ?? throw new ArgumentNullException(nameof(companyUsername));
+        CanRegisterParticipants = canRegisterParticipants;
 
         foreach (var (customDomain, displayHost) in CollectionViewerLinkService.EnumerateShareLinkBases(company))
         {

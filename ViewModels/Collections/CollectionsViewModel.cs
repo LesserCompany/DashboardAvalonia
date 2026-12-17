@@ -5640,7 +5640,8 @@ public partial class CollectionsViewModel : ViewModelBase
                 DataContext = new ShareCollectionDialogViewModel(
                     collection.classCode,
                     _companyShareUsername,
-                    _cachedCompanyForShare)
+                    _cachedCompanyForShare,
+                    canRegisterParticipants: SessionPermissions.Can("IdManagement", "POST"))
             };
 
             if (MainWindow.instance != null)

@@ -11,9 +11,12 @@
         MinHeight="480"
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
+        MaxHeight="860"
         CanResize="False">
 
-  <Grid Margin="24" RowDefinitions="Auto,Auto,*,Auto">
+  <Grid Margin="24" RowDefinitions="*,Auto">
+   <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+   <Grid RowDefinitions="Auto,Auto,Auto,Auto">
     <StackPanel Grid.Row="0" Spacing="6">
       <TextBlock Text="{Tr 'Share collection'}" FontSize="22" FontWeight="Bold"/>
       <TextBlock Text="{Tr 'Share collection dialog description'}"
@@ -102,7 +105,95 @@
                  FontWeight="SemiBold"/>
     </StackPanel>
 
-    <Button Grid.Row="3"
+    <!-- Enviar por e-mail (rota v2 SendCollectionInvites; o ss-visualizer monta o link e manda) -->
+    <Border Grid.Row="3"
+            Margin="0,20,0,0"
+            Padding="16"
+            CornerRadius="12"
+            Background="{DynamicResource CardBg}"
+            BorderBrush="{DynamicResource CardBorder}"
+            BorderThickness="1">
+      <StackPanel Spacing="10">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Tr 'Send by email'}" FontWeight="SemiBold" FontSize="15"/>
+          <TextBlock Text="{Tr 'Send by email description'}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MetaFg}"/>
+        </StackPanel>
+
+        <TabControl Padding="0,8,0,0" IsEnabled="{Binding !IsSendingEmails}">
+          <TabItem Header="{Tr 'Loose invite'}" FontSize="13">
+            <StackPanel Spacing="8">
+              <TextBox Text="{Binding LooseEmailsText}"
+                       AcceptsReturn="True"
+                       TextWrapping="Wrap"
+                       MinHeight="80"
+                       MaxHeight="160"
+                       Watermark="{Tr 'Paste the emails watermark'}"/>
+              <TextBlock Text="{Binding LooseSummaryText}" IsVisible="{Binding HasLooseSummary}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MetaFg}"/>
+              <Button Command="{Binding SendLooseCommand}"
+                      IsEnabled="{Binding CanSendLoose}"
+                      Content="{Binding SendLooseButtonText}"
+                      HorizontalAlignment="Right"
+                      Padding="14,8"
+                      CornerRadius="8"
+                      Background="{DynamicResource SystemAccentColor}"
+                      Foreground="White"/>
+            </StackPanel>
+          </TabItem>
+          <TabItem Header="{Tr 'Participant invite'}" FontSize="13" IsVisible="{Binding CanRegisterParticipants}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{Tr 'Participant invite description'}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MetaFg}"/>
+              <TextBox Text="{Binding ParticipantCpf}" Watermark="{Tr 'CPF (required)'}"/>
+              <TextBox Text="{Binding ParticipantName}" Watermark="{Tr 'Name'}"/>
+              <TextBox Text="{Binding ParticipantEmail}" Watermark="{Tr 'Email'}"/>
+              <TextBlock Text="{Tr 'Invalid email'}" IsVisible="{Binding ParticipantEmailInvalid}" FontSize="11" Foreground="Red"/>
+              <Button Command="{Binding SendParticipantCommand}"
+                      IsEnabled="{Binding CanSendParticipant}"
+                      Content="{Tr 'Register and send'}"
+                      HorizontalAlignment="Right"
+                      Padding="14,8"
+                      CornerRadius="8"
+                      Background="{DynamicResource SystemAccentColor}"
+                      Foreground="White"/>
+            </StackPanel>
+          </TabItem>
+        </TabControl>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsSendingEmails}">
+          <ProgressBar IsIndeterminate="True" Width="120" VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding EmailProgressText}" FontSize="12" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <TextBlock Text="{Binding EmailErrorText}" IsVisible="{Binding HasEmailError}" TextWrapping="Wrap" FontSize="12" Foreground="Red"/>
+
+        <StackPanel Spacing="6" IsVisible="{Binding HasEmailResults}">
+          <TextBlock Text="{Binding EmailResultsSummary}" FontWeight="SemiBold" FontSize="12"/>
+          <ItemsControl ItemsSource="{Binding EmailResults}" MaxHeight="220">
+            <ItemsControl.Template>
+              <ControlTemplate>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                  <ItemsPresenter/>
+                </ScrollViewer>
+              </ControlTemplate>
+            </ItemsControl.Template>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:CollectionInviteResultRow">
+                <Grid ColumnDefinitions="Auto,*" Margin="0,2">
+                  <TextBlock Grid.Column="0" Text="{Binding Recipient}" FontSize="12" FontFamily="Consolas, Courier New, monospace" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                  <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="12" TextWrapping="Wrap"
+                             Foreground="#FF2E7D32" IsVisible="{Binding IsSuccess}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="12" TextWrapping="Wrap"
+                             Foreground="#FFC62828" IsVisible="{Binding !IsSuccess}"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+   </Grid>
+   </ScrollViewer>
+
+    <Button Grid.Row="1"
             Margin="0,20,0,0"
             HorizontalAlignment="Right"
             Content="{Tr 'Close'}"

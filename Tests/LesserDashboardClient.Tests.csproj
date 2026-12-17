@@ -26,6 +26,7 @@
     <Compile Include="..\Helpers\CollectionsListRefreshSettings.cs" Link="Helpers\CollectionsListRefreshSettings.cs" />
     <Compile Include="..\Helpers\CollectionSubmitRules.cs" Link="Helpers\CollectionSubmitRules.cs" />
     <Compile Include="..\Helpers\CollectionShareRules.cs" Link="Helpers\CollectionShareRules.cs" />
+    <Compile Include="..\Helpers\CollectionInviteRules.cs" Link="Helpers\CollectionInviteRules.cs" />
     <Compile Include="..\Helpers\ShareLinkPreferenceStore.cs" Link="Helpers\ShareLinkPreferenceStore.cs" />
     <Compile Include="..\Helpers\PhotoApprovalRules.cs" Link="Helpers\PhotoApprovalRules.cs" />
     <Compile Include="..\Helpers\PartialAutoTreatmentFeature.cs" Link="Helpers\PartialAutoTreatmentFeature.cs" />

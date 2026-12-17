@@ -1731,5 +1731,110 @@
   },
   "The collection ID cannot contain slashes": {
     "pt-BR": "O ID da coleção não pode conter barras (/ ou \\)."
+  },
+  "Send by email": {
+    "pt-BR": "Enviar por e-mail"
+  },
+  "Send by email description": {
+    "pt-BR": "Mandamos o link e o QR code da coleção para cada pessoa, um e-mail por pessoa. O link usa o domínio da sua empresa, quando houver."
+  },
+  "Loose invite": {
+    "pt-BR": "Avulso"
+  },
+  "Participant invite": {
+    "pt-BR": "Participante"
+  },
+  "Paste the emails watermark": {
+    "pt-BR": "Cole os e-mails separados por vírgula, ponto e vírgula ou um por linha (dá para colar uma coluna do Excel)"
+  },
+  "{0} valid": {
+    "pt-BR": "{0} válido(s)"
+  },
+  "{0} repeated": {
+    "pt-BR": "{0} repetido(s)"
+  },
+  "{0} invalid ({1})": {
+    "pt-BR": "{0} inválido(s) ({1})"
+  },
+  "maximum {0} per send": {
+    "pt-BR": "máximo de {0} por envio"
+  },
+  "Send ({0})": {
+    "pt-BR": "Enviar ({0})"
+  },
+  "Participant invite description": {
+    "pt-BR": "Cadastra a pessoa como participante desta coleção e manda o convite. Sem e-mail, só cadastra."
+  },
+  "CPF (required)": {
+    "pt-BR": "CPF (obrigatório)"
+  },
+  "Invalid email": {
+    "pt-BR": "E-mail inválido"
+  },
+  "Register and send": {
+    "pt-BR": "Cadastrar e enviar"
+  },
+  "Sending {0} of {1}…": {
+    "pt-BR": "Enviando {0} de {1}…"
+  },
+  "{0} sent · {1} not sent": {
+    "pt-BR": "{0} enviado(s) · {1} não enviado(s)"
+  },
+  "The first {0} were processed.": {
+    "pt-BR": "Os primeiros {0} já foram processados."
+  },
+  "Invite status SENT": {
+    "pt-BR": "Enviado"
+  },
+  "Invite status FAILED": {
+    "pt-BR": "Falhou ao enviar (dá para tentar de novo depois)"
+  },
+  "Invite status SKIPPED_UNSUBSCRIBED": {
+    "pt-BR": "Esta pessoa pediu para não receber mais e-mails desta empresa"
+  },
+  "Invite status SKIPPED_WAIT": {
+    "pt-BR": "Enviado há menos de 1 minuto. Aguarde para reenviar"
+  },
+  "Invite status SKIPPED_MAX": {
+    "pt-BR": "Limite de 5 envios para este e-mail nesta coleção"
+  },
+  "Invite status INVALID_EMAIL": {
+    "pt-BR": "E-mail inválido"
+  },
+  "Invite status DUPLICATE": {
+    "pt-BR": "Repetido na lista (vale o primeiro)"
+  },
+  "Invite status REGISTERED": {
+    "pt-BR": "Participante cadastrado sem e-mail (nada enviado)"
+  },
+  "Invite status EMAIL_DIFFERS_FROM_REGISTERED": {
+    "pt-BR": "Este CPF já tem outro e-mail cadastrado. O convite não foi enviado"
+  },
+  "Invite status unknown": {
+    "pt-BR": "Situação desconhecida"
+  },
+  "Invite error TOO_MANY_RECIPIENTS": {
+    "pt-BR": "Muitos destinatários de uma vez (máximo de 200)."
+  },
+  "Invite error MISSING_CPF": {
+    "pt-BR": "Informe o CPF do participante."
+  },
+  "Invite error COLLECTION_NOT_FOUND": {
+    "pt-BR": "Coleção não encontrada."
+  },
+  "Invite error COMPANY_BLOCKED": {
+    "pt-BR": "Envio bloqueado: há fatura pendente."
+  },
+  "Invite error FORBIDDEN": {
+    "pt-BR": "Você não tem permissão para cadastrar participantes."
+  },
+  "Invite error UNAVAILABLE": {
+    "pt-BR": "O envio por e-mail está indisponível no momento. Tente mais tarde ou avise o suporte."
+  },
+  "Invite error SERVICE_UNREACHABLE": {
+    "pt-BR": "Não foi possível confirmar o envio. Confira em alguns minutos antes de reenviar."
+  },
+  "Invite error unknown": {
+    "pt-BR": "Não foi possível enviar."
   }
 }
