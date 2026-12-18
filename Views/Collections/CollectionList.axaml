@@ -112,7 +112,7 @@
             </Border>
             <!-- Filtros por recurso (CollectionsViewModel.FeatureFilters.cs): só ícones, texto no tooltip; com mais de um marcado, a coleção precisa ter todos.
                  Ícones sem hit test: senão o tooltip e o cursor de dentro deles ("Essa turma possui...") cobrem os do filtro. -->
-            <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6" IsEnabled="{Binding IsEnabledFiltersInList}">
+            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" ItemSpacing="14" LineSpacing="8" Margin="0,2,0,0" IsEnabled="{Binding IsEnabledFiltersInList}">
                 <ToggleButton IsChecked="{Binding FilterHd}" Classes="collection-feature-chip" Padding="8,5" CornerRadius="14" Cursor="Help"
                               ToolTip.Tip="{Tr 'Show only collections with HD'}">
                     <Border Background="{DynamicResource BadgeBg}" CornerRadius="6" Padding="4,1" IsHitTestVisible="False"><TextBlock Text="HD" FontSize="10" Foreground="{DynamicResource BadgeFg}" FontWeight="SemiBold"/></Border>
