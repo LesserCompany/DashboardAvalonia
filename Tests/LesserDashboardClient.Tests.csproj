@@ -22,7 +22,6 @@
   <ItemGroup>
     <Compile Include="..\..\..\SharedClientSide\BuildTools\SourceEncoding\SourceEncodingCheck.cs" Link="SourceEncodingCheck.cs" />
     <Compile Include="..\Helpers\CollectionRecognitionVersion.cs" Link="Helpers\CollectionRecognitionVersion.cs" />
-    <Compile Include="..\Helpers\CollectionFeatureFilter.cs" Link="Helpers\CollectionFeatureFilter.cs" />
     <Compile Include="..\Helpers\CollectionReprocessRules.cs" Link="Helpers\CollectionReprocessRules.cs" />
     <Compile Include="..\Helpers\CollectionsListRefreshSettings.cs" Link="Helpers\CollectionsListRefreshSettings.cs" />
     <Compile Include="..\Helpers\CollectionSubmitRules.cs" Link="Helpers\CollectionSubmitRules.cs" />
