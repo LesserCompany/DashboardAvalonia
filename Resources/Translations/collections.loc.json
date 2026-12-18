@@ -1899,5 +1899,8 @@
   },
   "Invite history unsubscribed": {
     "pt-BR": "Descadastrado: pediu para não receber mais e-mails desta empresa"
+  },
+  "Loose invite description": {
+    "pt-BR": "Para mandar o link da coleção a quem você quiser, sem cadastrar a pessoa como participante. Cole um ou vários e-mails."
   }
 }

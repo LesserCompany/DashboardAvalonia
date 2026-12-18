@@ -193,6 +193,7 @@
           </TabItem>
           <TabItem Header="{Tr 'Loose invite'}" FontSize="13">
             <StackPanel Spacing="8">
+              <TextBlock Text="{Tr 'Loose invite description'}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MetaFg}"/>
               <TextBox Text="{Binding LooseEmailsText}"
                        AcceptsReturn="True"
                        TextWrapping="Wrap"
