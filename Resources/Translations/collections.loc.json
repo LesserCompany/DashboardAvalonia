@@ -1902,5 +1902,23 @@
   },
   "Loose invite description": {
     "pt-BR": "Para mandar o link da coleção a quem você quiser, sem cadastrar a pessoa como participante. Cole um ou vários e-mails."
+  },
+  "Clear filters": {
+    "pt-BR": "Limpar filtros"
+  },
+  "No loaded collection has the selected features.": {
+    "pt-BR": "Nenhuma coleção carregada tem os filtros marcados."
+  },
+  "Show only collections with HD": {
+    "pt-BR": "Mostrar só coleções com HD"
+  },
+  "Show only collections with partial treatment": {
+    "pt-BR": "Mostrar só coleções com tratamento parcial"
+  },
+  "Show only collections with full treatment": {
+    "pt-BR": "Mostrar só coleções com tratamento completo"
+  },
+  "Show only collections with photo sales": {
+    "pt-BR": "Mostrar só coleções com venda de fotos"
   }
 }

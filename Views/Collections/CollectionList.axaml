@@ -110,6 +110,28 @@
                     </Button>
                 </Grid>
             </Border>
+            <!-- Filtros por recurso (CollectionsViewModel.FeatureFilters.cs): só ícones, texto no tooltip; com mais de um marcado, a coleção precisa ter todos.
+                 Ícones sem hit test: senão o tooltip e o cursor de dentro deles ("Essa turma possui...") cobrem os do filtro. -->
+            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" ItemSpacing="14" LineSpacing="8" Margin="0,2,0,0" IsEnabled="{Binding IsEnabledFiltersInList}">
+                <ToggleButton IsChecked="{Binding FilterHd}" Classes="collection-feature-chip" Padding="8,5" CornerRadius="14" Cursor="Help"
+                              ToolTip.Tip="{Tr 'Show only collections with HD'}">
+                    <Border Background="{DynamicResource BadgeBg}" CornerRadius="6" Padding="4,1" IsHitTestVisible="False"><TextBlock Text="HD" FontSize="10" Foreground="{DynamicResource BadgeFg}" FontWeight="SemiBold"/></Border>
+                </ToggleButton>
+                <ToggleButton IsChecked="{Binding FilterPartialTreatment}" Classes="collection-feature-chip" Padding="8,5" CornerRadius="14" Cursor="Help"
+                              ToolTip.Tip="{Tr 'Show only collections with partial treatment'}">
+                    <local:PartialAutoTreatmentIcon VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </ToggleButton>
+                <ToggleButton IsChecked="{Binding FilterFullTreatment}" Classes="collection-feature-chip" Padding="8,5" CornerRadius="14" Cursor="Help"
+                              ToolTip.Tip="{Tr 'Show only collections with full treatment'}">
+                    <local:AutoTreatmentIcon VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </ToggleButton>
+                <ToggleButton IsChecked="{Binding FilterPhotoSales}" Classes="collection-feature-chip" Padding="8,5" CornerRadius="14" Cursor="Help"
+                              ToolTip.Tip="{Tr 'Show only collections with photo sales'}">
+                    <local:PhotoSalesIcon VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </ToggleButton>
+                <Button Command="{Binding ClearFeatureFiltersCommand}" IsVisible="{Binding HasActiveFeatureFilters}"
+                        Content="{Tr 'Clear filters'}" FontSize="12" Padding="8,4" Background="Transparent" Cursor="Hand"/>
+            </WrapPanel>
         </StackPanel>
             <local:SkeletonList Grid.Row="2" IsVisible="{Binding IsListAreaLoading}" />
             <!--
@@ -136,6 +158,11 @@
                 </StackPanel>
                 
                 <!-- Mensagem quando não encontrou nada -->
+                <TextBlock Text="{Tr 'No loaded collection has the selected features.'}"
+                           IsVisible="{Binding ShowNoFeatureMatches}"
+                           HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0"
+                           TextWrapping="Wrap" TextAlignment="Center" MaxWidth="400"
+                           FontSize="13" Foreground="{DynamicResource MetaFg}"/>
                 <StackPanel Orientation="Vertical" 
                            HorizontalAlignment="Center" 
                            VerticalAlignment="Center"
