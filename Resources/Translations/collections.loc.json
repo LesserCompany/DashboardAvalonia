@@ -1902,5 +1902,17 @@
   },
   "Loose invite description": {
     "pt-BR": "Para mandar o link da coleção a quem você quiser, sem cadastrar a pessoa como participante. Cole um ou vários e-mails."
+  },
+  "Full treatment": {
+    "pt-BR": "Tratamento completo"
+  },
+  "Photo sales": {
+    "pt-BR": "Venda de fotos"
+  },
+  "Clear filters": {
+    "pt-BR": "Limpar filtros"
+  },
+  "No loaded collection has the selected features.": {
+    "pt-BR": "Nenhuma coleção carregada tem os filtros marcados."
   }
 }

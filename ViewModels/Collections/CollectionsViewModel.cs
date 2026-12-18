@@ -2265,7 +2265,7 @@ public partial class CollectionsViewModel : ViewModelBase
     /// </summary>
     private void ApplyLocalFilterAllSources(string classCode, string professional)
     {
-        static bool Match(ProfessionalTask task, string cc, string sep)
+        bool Match(ProfessionalTask task, string cc, string sep)
         {
             var login = task.professionalLogin ?? string.Empty;
             var taskClass = task.classCode ?? string.Empty;
@@ -2275,7 +2275,7 @@ public partial class CollectionsViewModel : ViewModelBase
                               (task.Label?.Contains(cc, StringComparison.OrdinalIgnoreCase) ?? false);
             bool matchProfessional = string.IsNullOrEmpty(sep) ||
                                      login.Contains(sep, StringComparison.OrdinalIgnoreCase);
-            return matchClass && matchProfessional;
+            return matchClass && matchProfessional && MatchesFeatureFilters(task);
         }
 
         if (CollectionsList != null)
@@ -2291,6 +2291,7 @@ public partial class CollectionsViewModel : ViewModelBase
 
         var filteredDel = DeletedCollectionsList.Where(t => Match(t, classCode, professional)).ToList();
         DeletedCollectionsListFiltered = new ObservableCollection<ProfessionalTask>(filteredDel);
+        UpdateNoFeatureMatches();
     }
 
     private void MergeServerFetchedTaskForCategory(ProfessionalTask pt, CollectionSearchCategory category)

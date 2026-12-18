@@ -110,6 +110,35 @@
                     </Button>
                 </Grid>
             </Border>
+            <!-- Filtros por recurso (CollectionsViewModel.FeatureFilters.cs): com mais de um marcado, a coleção precisa ter todos -->
+            <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6" IsEnabled="{Binding IsEnabledFiltersInList}">
+                <ToggleButton IsChecked="{Binding FilterHd}" Classes="collection-feature-chip" Padding="8,4" CornerRadius="14" FontSize="12" Cursor="Hand">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Background="{DynamicResource BadgeBg}" CornerRadius="6" Padding="4,1"><TextBlock Text="HD" FontSize="10" Foreground="{DynamicResource BadgeFg}" FontWeight="SemiBold"/></Border>
+                        <TextBlock Text="{Tr 'HD'}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton IsChecked="{Binding FilterPartialTreatment}" Classes="collection-feature-chip" Padding="8,4" CornerRadius="14" FontSize="12" Cursor="Hand">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <local:PartialAutoTreatmentIcon VerticalAlignment="Center"/>
+                        <TextBlock Text="{Tr 'Partial treatment'}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton IsChecked="{Binding FilterFullTreatment}" Classes="collection-feature-chip" Padding="8,4" CornerRadius="14" FontSize="12" Cursor="Hand">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <local:AutoTreatmentIcon VerticalAlignment="Center"/>
+                        <TextBlock Text="{Tr 'Full treatment'}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton IsChecked="{Binding FilterPhotoSales}" Classes="collection-feature-chip" Padding="8,4" CornerRadius="14" FontSize="12" Cursor="Hand">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <local:PhotoSalesIcon VerticalAlignment="Center"/>
+                        <TextBlock Text="{Tr 'Photo sales'}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </ToggleButton>
+                <Button Command="{Binding ClearFeatureFiltersCommand}" IsVisible="{Binding HasActiveFeatureFilters}"
+                        Content="{Tr 'Clear filters'}" FontSize="12" Padding="8,4" Background="Transparent" Cursor="Hand"/>
+            </WrapPanel>
         </StackPanel>
             <local:SkeletonList Grid.Row="2" IsVisible="{Binding IsListAreaLoading}" />
             <!--
@@ -136,6 +165,11 @@
                 </StackPanel>
                 
                 <!-- Mensagem quando não encontrou nada -->
+                <TextBlock Text="{Tr 'No loaded collection has the selected features.'}"
+                           IsVisible="{Binding ShowNoFeatureMatches}"
+                           HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0"
+                           TextWrapping="Wrap" TextAlignment="Center" MaxWidth="400"
+                           FontSize="13" Foreground="{DynamicResource MetaFg}"/>
                 <StackPanel Orientation="Vertical" 
                            HorizontalAlignment="Center" 
                            VerticalAlignment="Center"
