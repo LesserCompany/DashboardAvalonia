@@ -110,31 +110,24 @@
                     </Button>
                 </Grid>
             </Border>
-            <!-- Filtros por recurso (CollectionsViewModel.FeatureFilters.cs): com mais de um marcado, a coleção precisa ter todos -->
+            <!-- Filtros por recurso (CollectionsViewModel.FeatureFilters.cs): só ícones, texto no tooltip; com mais de um marcado, a coleção precisa ter todos.
+                 Ícones sem hit test: senão o tooltip e o cursor de dentro deles ("Essa turma possui...") cobrem os do filtro. -->
             <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6" IsEnabled="{Binding IsEnabledFiltersInList}">
-                <ToggleButton IsChecked="{Binding FilterHd}" Classes="collection-feature-chip" Padding="8,4" CornerRadius="14" FontSize="12" Cursor="Hand">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Border Background="{DynamicResource BadgeBg}" CornerRadius="6" Padding="4,1"><TextBlock Text="HD" FontSize="10" Foreground="{DynamicResource BadgeFg}" FontWeight="SemiBold"/></Border>
-                        <TextBlock Text="{Tr 'HD'}" VerticalAlignment="Center"/>
-                    </StackPanel>
+                <ToggleButton IsChecked="{Binding FilterHd}" Classes="collection-feature-chip" Padding="8,5" CornerRadius="14" Cursor="Help"
+                              ToolTip.Tip="{Tr 'Show only collections with HD'}">
+                    <Border Background="{DynamicResource BadgeBg}" CornerRadius="6" Padding="4,1" IsHitTestVisible="False"><TextBlock Text="HD" FontSize="10" Foreground="{DynamicResource BadgeFg}" FontWeight="SemiBold"/></Border>
                 </ToggleButton>
-                <ToggleButton IsChecked="{Binding FilterPartialTreatment}" Classes="collection-feature-chip" Padding="8,4" CornerRadius="14" FontSize="12" Cursor="Hand">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <local:PartialAutoTreatmentIcon VerticalAlignment="Center"/>
-                        <TextBlock Text="{Tr 'Partial treatment'}" VerticalAlignment="Center"/>
-                    </StackPanel>
+                <ToggleButton IsChecked="{Binding FilterPartialTreatment}" Classes="collection-feature-chip" Padding="8,5" CornerRadius="14" Cursor="Help"
+                              ToolTip.Tip="{Tr 'Show only collections with partial treatment'}">
+                    <local:PartialAutoTreatmentIcon VerticalAlignment="Center" IsHitTestVisible="False"/>
                 </ToggleButton>
-                <ToggleButton IsChecked="{Binding FilterFullTreatment}" Classes="collection-feature-chip" Padding="8,4" CornerRadius="14" FontSize="12" Cursor="Hand">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <local:AutoTreatmentIcon VerticalAlignment="Center"/>
-                        <TextBlock Text="{Tr 'Full treatment'}" VerticalAlignment="Center"/>
-                    </StackPanel>
+                <ToggleButton IsChecked="{Binding FilterFullTreatment}" Classes="collection-feature-chip" Padding="8,5" CornerRadius="14" Cursor="Help"
+                              ToolTip.Tip="{Tr 'Show only collections with full treatment'}">
+                    <local:AutoTreatmentIcon VerticalAlignment="Center" IsHitTestVisible="False"/>
                 </ToggleButton>
-                <ToggleButton IsChecked="{Binding FilterPhotoSales}" Classes="collection-feature-chip" Padding="8,4" CornerRadius="14" FontSize="12" Cursor="Hand">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <local:PhotoSalesIcon VerticalAlignment="Center"/>
-                        <TextBlock Text="{Tr 'Photo sales'}" VerticalAlignment="Center"/>
-                    </StackPanel>
+                <ToggleButton IsChecked="{Binding FilterPhotoSales}" Classes="collection-feature-chip" Padding="8,5" CornerRadius="14" Cursor="Help"
+                              ToolTip.Tip="{Tr 'Show only collections with photo sales'}">
+                    <local:PhotoSalesIcon VerticalAlignment="Center" IsHitTestVisible="False"/>
                 </ToggleButton>
                 <Button Command="{Binding ClearFeatureFiltersCommand}" IsVisible="{Binding HasActiveFeatureFilters}"
                         Content="{Tr 'Clear filters'}" FontSize="12" Padding="8,4" Background="Transparent" Cursor="Hand"/>
