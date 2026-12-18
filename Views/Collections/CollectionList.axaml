@@ -137,11 +137,11 @@
             <!--
             <ui:ProgressRing Grid.Row="2" IsIndeterminate="True" BorderThickness="8" Width="48" Height="48" IsVisible="{Binding CollectionsListIsLoading}" />
             -->      
-            <!-- A ListBox rola sozinha (linha *): dentro de um ScrollViewer externo ela recebe altura infinita, a
-                 virtualização some e todas as coleções ficam desenhadas, deixando a rolagem lenta a cada filtro. -->
-            <Grid Grid.Row="2" RowDefinitions="Auto,*,Auto"
-                  IsVisible="{Binding !IsListAreaLoading}">
-              <StackPanel Grid.Row="0">
+            <ScrollViewer Grid.Row="2" 
+                         IsVisible="{Binding !IsListAreaLoading}"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Disabled">
+              <StackPanel>
                 <!-- Loading enquanto busca no servidor -->
                 <StackPanel Orientation="Horizontal" 
                            HorizontalAlignment="Center" 
@@ -184,11 +184,7 @@
                             MaxWidth="400"/>
                 </StackPanel>
                 
-              </StackPanel>
-
                 <ListBox x:Name="ListBoxCollections"
-                         Grid.Row="1"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          FontSize="11" 
                          Background="Transparent"
                          BorderThickness="0"
@@ -434,8 +430,8 @@
                   </ListBox.ItemTemplate>
                 </ListBox>
                 
-                <!-- Botão de carregar mais (abaixo da lista) -->
-                <Button Grid.Row="2" 
+                <!-- Botão de carregar mais -->
+                <Button Grid.Row="3" 
                         Margin="0,12,0,0"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
@@ -456,7 +452,8 @@
                                VerticalAlignment="Center"/>
                   </StackPanel>
                 </Button>
-            </Grid>
+              </StackPanel>
+            </ScrollViewer>
 
         <!-- Total de coleções na aba Vencidas (canto inferior esquerdo) -->
         <TextBlock Grid.Row="3"
